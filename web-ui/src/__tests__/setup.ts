@@ -33,9 +33,10 @@ Object.defineProperty(globalThis, 'localStorage', {
   writable: true,
 });
 
-// jsdom has no matchMedia. Report reduced motion so count-up figures render
-// their final value immediately instead of animating across assertions.
-if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+// Report reduced motion so count-up figures render their final value
+// immediately instead of animating across assertions. Older jsdom had no
+// matchMedia; jsdom 31.1+ ships one that never matches, so always override.
+if (typeof window !== 'undefined') {
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     value: (query: string) => ({
