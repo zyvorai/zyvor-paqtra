@@ -2419,3 +2419,28 @@ a.insight-tile:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 113,
 .recharts-line-curve { stroke-linecap: round; stroke-width: 2.25; }
 .recharts-sector { stroke: var(--bg-elevated); stroke-width: 2; }
 .sparkline { color: var(--chart-1); overflow: visible; }
+
+/* ── Health banner, graph states, mobile ──────────────────────────────── */
+.health-banner { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px clamp(16px, 3vw, 40px); background: var(--warning-bg); color: var(--warning-text); font-size: 14px; letter-spacing: -0.008em; }
+.health-banner button { min-height: 28px; padding: 2px 12px; font-size: 13px; background: rgba(0, 0, 0, .06); }
+[data-theme="dark"] .health-banner { background: rgba(255, 159, 10, .14); color: #ffcc80; }
+[data-theme="dark"] .health-banner button { background: rgba(255, 255, 255, .1); }
+.ng-link--warn { stroke: var(--accent-amber); stroke-width: 2; }
+.ng-link--bad { stroke: var(--danger); stroke-width: 2.5; }
+.ng-link { transition: opacity .2s; }
+.insight-tile__spark { color: var(--apple-blue); margin-top: 6px; }
+.insight-tile.tone-warn .insight-tile__spark { color: var(--accent-amber); }
+.empty-state { text-align: center; padding: 28px 16px; color: var(--text-secondary); }
+.empty-state h3 { margin: 10px 0 4px; font-size: 17px; color: var(--text-primary); }
+.empty-state p { max-width: 46ch; margin: 0 auto; font-size: 14px; }
+@media (max-width: 720px) {
+  main { padding-top: 16px; }
+  .grid { grid-template-columns: 1fr; }
+  .span2, .span3 { grid-column: 1 / -1; }
+  .card { border-radius: var(--radius-2xl); }
+  .viz-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .board-toolbar, .filters { flex-wrap: wrap; }
+  .board-toolbar label, .filters label { flex: 1 1 140px; }
+  .health-banner { flex-direction: column; gap: 6px; text-align: center; }
+  .insight-tile { min-height: 0; }
+}

@@ -6,17 +6,17 @@ Modern, cloud-native web interface for Paqtra network observability platform.
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | React 19 + TypeScript 5.8 |
-| Build | Vite 6 with manual chunk splitting |
-| Styling | Tailwind CSS 3.4 (dark-first, class-based theme) |
+| Framework | React 19 + TypeScript 5.9 |
+| Build | Vite 8 with manual chunk splitting |
+| Styling | Tailwind CSS 4 plus CSS-variable design tokens in `src/styles.css` (light and dark via `data-theme`) |
 | State | Zustand 5 (auth, theme, preferences) |
 | Data Fetching | TanStack React Query 5 + Axios |
-| Charts | Recharts 2.15 |
+| Charts | Recharts 3, a canvas metric chart, and a shared SVG sparkline |
 | Icons | Lucide React |
-| Routing | React Router 6 (lazy-loaded views) |
+| Routing | React Router 7 (lazy-loaded views) |
 | Code Editor | Monaco Editor (YAML policy editing) |
 | Graphs | D3-Force + D3-Selection + D3-Drag (tree-shaken) |
-| Testing | Vitest 2 + React Testing Library |
+| Testing | Vitest 5 + React Testing Library |
 
 ## Project Structure
 
@@ -95,17 +95,15 @@ web-ui/
 
 ## Design System
 
-Dark-first UI design patterns:
+Apple-style, tokens first. Everything reads from CSS variables in `src/styles.css`; the last block of that file is the "modern layer" (type, surfaces, buttons, tables, charts) and can be removed to restore the earlier look.
 
-- **Backgrounds**: `bg-slate-950` (page), `bg-slate-800/50` (cards), `bg-slate-900/50` (inputs/nested)
-- **Borders**: `border-slate-700/50` (cards), `border-slate-700/30` (table rows)
-- **Text**: `text-white` (headings), `text-slate-400` (secondary), `text-slate-500` (muted)
-- **Gradients**: `text-gradient-blue`, stat-card-{blue,green,red,purple,orange,cyan}
-- **Effects**: `card-glow`, `hover:scale-[1.02]`, `animate-fade-in`, `skeleton` shimmer
-- **Navbar**: `navbar-gradient` with backdrop blur, hover dropdowns, WS connection dot
-- **Buttons**: `bg-gradient-to-r from-blue-600 to-blue-700` (primary), border-based (secondary)
-- **Tables**: `bg-slate-900/50` thead, `uppercase tracking-wider` headers, `table-row-hover`
-- **Modals**: `modal-backdrop` with blur, `modal-card` with scale-in animation
+- **Theme**: `data-theme="light|dark"` on `<html>`; dark is true black with `#1d1d1f` surfaces. Tokens: `--bg-page`, `--bg-elevated`, `--text-primary/secondary/tertiary`, `--border`, `--apple-blue`, `--accent-*`.
+- **Type**: SF Pro stack, large tight display headings (`.page-hero h1`, `.hero h1`), quiet sentence-case eyebrows.
+- **Surfaces**: borderless `.card` tiles with a soft shadow in light mode and no shadow in dark.
+- **Buttons**: compact pills; `button.primary` is the single blue action. Inputs are filled with a focus ring.
+- **Charts**: one style. `--chart-1..6` tokens, dashed hairline grid, no axis lines, frosted tooltip, rounded bars, and `components/kit/Spark.tsx` for every trend line.
+- **Building blocks**: `components/Board.tsx` (Board, Card, Toolbar), `components/kit/` (Section, RankedList, Spark, PagePulse, ToneDot), `components/EmptyState.tsx`, `components/HealthBanner.tsx`.
+- **Navigation**: IA in `src/navConfig.ts`; the Cmd/Ctrl+K palette (`GlobalSearch.tsx`) lists quick actions, recent pages and every view.
 
 ## Development
 

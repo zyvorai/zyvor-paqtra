@@ -3,7 +3,8 @@
 
 import { useEffect, useState } from 'react';
 import { apiErrorMessage, fetchFlowEdges, type EdgesResponse } from '../../services/api';
-import { Card, Empty, Eyebrow, Warning } from '../../components/Board';
+import { Card, Eyebrow, Warning } from '../../components/Board';
+import EmptyState from '../../components/EmptyState';
 
 const pct = (v: number | null) => (v == null ? '–' : `${(v * 100).toFixed(1)}%`);
 
@@ -26,7 +27,9 @@ export default function ObservedEdges() {
     <Card span={3}>
       <Eyebrow>OBSERVED TRAFFIC · LAST HOUR</Eyebrow>
       {err ? <Warning>{err}</Warning> : null}
-      {d && d.edges.length === 0 ? <Empty>No stored flows in the last hour.</Empty> : null}
+      {d && d.edges.length === 0 ? (
+        <EmptyState title="No traffic stored for the last hour" description="Flows are captured from Hubble. If this cluster has no Cilium or Hubble yet, connect one and edges will appear here." />
+      ) : null}
       {d && d.edges.length > 0 ? (
         <div className="viz-table-wrap" style={{ maxHeight: 'none' }}>
           <table className="viz-table">

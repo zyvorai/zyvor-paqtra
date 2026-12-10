@@ -3,12 +3,13 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchFlowDrops, fetchFlowSpikes, fetchFlowTop, fetchSLOs, fetchSloBurnRate } from '../../services/api';
+import { fetchFlowDrops, fetchFlowSpikes, fetchFlowTimeline, fetchFlowTop, fetchSLOs, fetchSloBurnRate } from '../../services/api';
 import ToneDot from '../../components/kit/ToneDot';
 import type { Tone } from '../../components/kit/tone';
 import { compact } from '../../components/kit/format';
+import Sparkline from '../../components/kit/Spark';
 
-type Tile = { eyebrow: string; headline: string; detail: string; tone: Tone; to: string; bars?: { label: string; share: number }[] };
+type Tile = { eyebrow: string; headline: string; detail: string; tone: Tone; to: string; bars?: { label: string; share: number }[]; spark?: number[] };
 
 const idle = (eyebrow: string, to: string, detail = 'No stored flows yet.'): Tile => ({ eyebrow, headline: '—', detail, tone: 'idle', to });
 const hoursAgo = (h: number) => {
@@ -36,7 +37,9 @@ async function dropsTile(): Promise<Tile> {
   if (!data.total_flows) return idle('Drops by cause · 24 h', '/flows/history');
   if (!data.total_dropped) return { eyebrow: 'Drops by cause · 24 h', headline: 'None', detail: 'No drops in stored flows.', tone: 'ok', to: '/flows/history' };
   const top = data.reasons.slice(0, 3);
+  const spark = await fetchFlowTimeline(hoursAgo(24)).then((r) => r.data.buckets.map((b) => b.dropped)).catch(() => undefined);
   return {
+    spark,
     eyebrow: 'Drops by cause · 24 h',
     headline: `${compact(data.total_dropped)} dropped`,
     detail: `${top[0]?.reason ?? 'unknown'} leads · ${pct(top[0]?.share ?? 0)}`,
@@ -100,6 +103,7 @@ export default function InsightTiles() {
             <p className="insight-tile__eyebrow"><ToneDot tone={t.tone} />{t.eyebrow}</p>
             <b className="insight-tile__headline">{t.headline}</b>
             <span className="insight-tile__detail">{t.detail}</span>
+            {t.spark && t.spark.length > 1 ? <div className="insight-tile__spark"><Sparkline values={t.spark} width={220} height={36} fill /></div> : null}
             {t.bars ? (
               <ul className="insight-tile__bars" aria-hidden="true">
                 {t.bars.map((b) => (

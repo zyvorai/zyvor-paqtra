@@ -7,7 +7,8 @@ import { select } from 'd3-selection';
 import { drag, type D3DragEvent } from 'd3-drag';
 
 export type GraphNode = { id: string; label: string; group?: string };
-export type GraphEdge = { source: string; target: string; label?: string };
+/** `tone` colors an edge: 'warn' for some drops, 'bad' for many. */
+export type GraphEdge = { source: string; target: string; label?: string; tone?: 'warn' | 'bad' };
 
 type SimNode = GraphNode & SimulationNodeDatum;
 type SimLink = { source: SimNode; target: SimNode; label?: string };
@@ -40,6 +41,7 @@ export default function NetworkGraph({ nodes, edges, label, height = 420 }: Netw
   const svgRef = useRef<SVGSVGElement>(null);
   const simRef = useRef<Simulation<SimNode, SimLink> | null>(null);
   const [simNodes, setSimNodes] = useState<SimNode[]>([]);
+  const [hover, setHover] = useState<string | null>(null);
   const W = 960;
   const H = height;
 
@@ -98,8 +100,11 @@ export default function NetworkGraph({ nodes, edges, label, height = 420 }: Netw
   const simEdges = edges.flatMap((e) => {
     const a = nodeById.get(e.source);
     const b = nodeById.get(e.target);
-    return a && b ? [{ key: `${e.source}->${e.target}`, a, b }] : [];
+    return a && b ? [{ key: `${e.source}->${e.target}`, a, b, from: e.source, to: e.target, tone: e.tone }] : [];
   });
+
+  const neighbours = new Set<string>();
+  if (hover) for (const e of edges) { if (e.source === hover) neighbours.add(e.target); if (e.target === hover) neighbours.add(e.source); }
 
   if (nodes.length === 0) {
     return <p className="empty-state">No nodes to graph yet.</p>;
@@ -109,10 +114,22 @@ export default function NetworkGraph({ nodes, edges, label, height = 420 }: Netw
     <figure className="ng-graph" aria-label={label}>
       <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-hidden="true">
         {simEdges.map((e) => (
-          <line key={e.key} className="ng-link" x1={e.a.x} y1={e.a.y} x2={e.b.x} y2={e.b.y} />
+          <line
+            key={e.key}
+            className={`ng-link${e.tone ? ` ng-link--${e.tone}` : ''}`}
+            style={{ opacity: hover && e.from !== hover && e.to !== hover ? 0.12 : undefined }}
+            x1={e.a.x} y1={e.a.y} x2={e.b.x} y2={e.b.y}
+          />
         ))}
         {simNodes.map((n) => (
-          <g key={n.id} className="ng-node" transform={`translate(${n.x ?? 0},${n.y ?? 0})`}>
+          <g
+            key={n.id}
+            className="ng-node"
+            transform={`translate(${n.x ?? 0},${n.y ?? 0})`}
+            style={{ opacity: hover && n.id !== hover && !neighbours.has(n.id) ? 0.2 : undefined, transition: 'opacity .2s' }}
+            onMouseEnter={() => setHover(n.id)}
+            onMouseLeave={() => setHover(null)}
+          >
             <circle r={10} style={{ fill: groupColor(n.group, groups) }} />
             <text className="ng-node-label" y={22} textAnchor="middle">
               {n.label}
