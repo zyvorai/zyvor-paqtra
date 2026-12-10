@@ -6,6 +6,8 @@ import { useAuthStore } from '../stores/authStore';
 
 const WRONG = 'Wrong username or password.';
 
+const PASSWORD_CMD = "kubectl -n paqtra get secret paqtra-secret -o jsonpath='{.data.ADMIN_PASSWORD}' | base64 -d";
+
 export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -92,6 +94,24 @@ export default function LoginPage() {
         <button type="submit" className="primary" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
+        <details className="login-help" open={Boolean(error)}>
+          <summary>Don’t have the password?</summary>
+          <p>
+            The default user is <code>admin</code>. There is no fixed default password: it is set when Paqtra is installed.
+          </p>
+          <ul>
+            <li>
+              <b>On Kubernetes</b>, read it from the cluster:
+              <code className="login-cmd">{PASSWORD_CMD}</code>
+              <button type="button" className="login-copy" onClick={() => void navigator.clipboard?.writeText(PASSWORD_CMD)}>
+                Copy command
+              </button>
+            </li>
+            <li>The deploy script prints it at the end, and saves it on the host in <code>~/paqtra-admin-password</code>.</li>
+            <li>Installed with Helm or Docker Compose? It is the <code>auth.adminPassword</code> value or the <code>ADMIN_PASSWORD</code> variable you set.</li>
+          </ul>
+          <p>Copy and paste it rather than typing it: look-alike characters such as <code>I</code>, <code>l</code>, <code>O</code> and <code>0</code> are easy to confuse.</p>
+        </details>
       </form>
     </div>
   );

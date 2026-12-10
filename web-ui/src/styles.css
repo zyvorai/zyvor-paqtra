@@ -2444,3 +2444,13 @@ a.insight-tile:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 113,
   .health-banner { flex-direction: column; gap: 6px; text-align: center; }
   .insight-tile { min-height: 0; }
 }
+
+/* Login: where to find the password */
+.login-help { margin-top: 4px; font-size: 13px; color: var(--text-secondary); }
+.login-help summary { cursor: pointer; color: var(--apple-blue); font-size: 14px; list-style: none; }
+.login-help summary::-webkit-details-marker { display: none; }
+.login-help ul { margin: 8px 0; padding-left: 18px; display: grid; gap: 8px; }
+.login-help p { margin: 8px 0; }
+.login-help code { font-size: 12px; background: var(--bg-elevated-2); padding: 1px 6px; border-radius: var(--radius-xs); }
+.login-cmd { display: block; margin: 6px 0; padding: 8px 10px !important; overflow-x: auto; white-space: pre; user-select: all; }
+.login-copy { min-height: 28px; padding: 2px 12px; font-size: 12px; }

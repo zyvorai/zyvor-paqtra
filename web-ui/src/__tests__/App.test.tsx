@@ -31,5 +31,8 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: /Sign in/i })).toBeTruthy();
     // No default credentials are advertised: the admin password is set per install.
     expect(screen.queryByText(/Admin@321/)).toBeNull();
+    // ...but the page says who the default user is and where the password comes from.
+    expect(screen.getByText(/Don’t have the password/)).toBeTruthy();
+    expect(screen.getByText(/get secret paqtra-secret/)).toBeTruthy();
   });
 });

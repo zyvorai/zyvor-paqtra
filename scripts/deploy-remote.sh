@@ -439,6 +439,9 @@ echo "   URL:      \${UI_URL}"
 echo "   Username: admin"
 ADMIN_PASS=\$(kubectl -n "\$NS" get secret paqtra-secret -o jsonpath='{.data.ADMIN_PASSWORD}' 2>/dev/null | base64 -d 2>/dev/null || true)
 if [ -n "\$ADMIN_PASS" ]; then
+  # Keep a copy readable only by this user, so it is never lost.
+  (umask 077; printf '%s' "\$ADMIN_PASS" > "\$HOME/paqtra-admin-password")
+  echo "   (also saved in ~/paqtra-admin-password)"
   echo "   Password: \${ADMIN_PASS}"
 else
   echo "   Password: (from Helm secret ADMIN_PASSWORD — auto-generated if unset)"
