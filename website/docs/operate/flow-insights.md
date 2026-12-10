@@ -259,6 +259,25 @@ one episode with start, end, drops and peak; an episode list is capped at 50
 `bucket_secs` as for the timeline. A window that is mostly spike has no quiet
 baseline to compare with. Notifies only.
 
+## In the dashboard
+
+The same views are in the web UI, read-only:
+
+| Where | What |
+|---|---|
+| **Overview** | "At a glance" tiles: top talker, drops by cause with a sparkline, drop spikes and SLO burn. Each tile loads on its own and shows an idle state if its source fails. |
+| **Flow History** | An Insights panel under the timeline with six tabs: top talkers, drops by cause, drop spikes, changes (diff against a baseline), policy audit and fan-out. Tabs fetch when opened and follow the range you searched. |
+| **SLO Dashboard** | Burn rate per target with the page and ticket tiers and how long the budget lasts at the current rate. |
+| **Service Map** | The edges Paqtra observed in the last hour with flows, share and drop ratio. |
+| **Flow Exporter** | The `labelsContext` cardinality advisor and a **Download OTLP** button. |
+
+![Flow History with the Insights panel](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/ux/09-flow-insights.png)
+
+![Hubble metric cardinality advisor and OTLP export](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/ux/11-flow-exporter.png)
+
+Without Hubble the flow store stays empty and these panels say so ("No stored
+flows in this range"); the health banner at the top names what is missing.
+
 ## CLI
 
 ```bash

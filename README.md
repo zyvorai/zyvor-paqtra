@@ -32,7 +32,7 @@
 | | |
 |---|---|
 | **Per-second metrics platform** (Unreleased) | Every agent streams host, network, disk, pod, process-group and app metrics each second; the API keeps them in 1 s / 1 min / 1 h tiers, adds Hubble flow, verdict, drop, HTTP and DNS series, flags anomalies per dimension, runs 45 built-in metric alerts and exports to Prometheus remote write, OTLP or Graphite. [docs/metrics.md](docs/metrics.md) |
-| **Flow insights** (Unreleased) | SLO burn rate over stored flow history (SRE Workbook page/ticket tiers), service edges with golden signals and bounded cardinality, a Hubble `labelsContext` cardinality advisor and an OTLP/JSON flow export, a window-to-window diff (new edges, drop regressions), a fan-out scan heuristic, drops split by cause, top talkers, policy-audit readiness and drop spikes, all read-only. [docs/flow-insights.md](docs/flow-insights.md) |
+| **Flow insights** (Unreleased) | SLO burn rate over stored flow history (SRE Workbook page/ticket tiers), service edges with golden signals and bounded cardinality, a Hubble `labelsContext` cardinality advisor and an OTLP/JSON flow export, a window-to-window diff (new edges, drop regressions), a fan-out scan heuristic, drops split by cause, top talkers, policy-audit readiness and drop spikes, all read-only, in the API, CLI, MCP and the web UI. [docs/flow-insights.md](docs/flow-insights.md) |
 | **MCP server** (2.2.3) | `paqtra-mcp`, a read-only stdio MCP server with 50 tools, lets an AI agent query a Paqtra deployment with the caller's own credentials. Published from the v2.2.3 release as `ghcr.io/zyvorai/paqtra-mcp:2.2.3` and to the MCP Registry as `io.github.zyvorai/paqtra`. [docs/mcp-integration.md](docs/mcp-integration.md) |
 | **Installs like `cilium-cli`** (2.2.0) | The Helm chart is compiled into the `paqtra` binary: `install`, `upgrade`, `status --wait`, `--with-cilium`, prerequisite checks, `doctor`. |
 | **Signed releases** (2.2.0) | Static musl Linux and macOS binaries with `sha256sums.txt`, a cosign keyless signature, an SBOM and a Homebrew formula. |
@@ -78,6 +78,10 @@ Live Hubble flows with verdict coloring and WebSocket streaming, a service map a
 Per-second node metrics next to the flows: CPU, memory, disks, interfaces, TCP, conntrack, pod cgroups, process groups (by `comm` only) and annotated apps (nginx, Redis, Envoy, CoreDNS, etcd, any Prometheus endpoint), with live canvas charts, per-dimension anomaly detection, "what changed here?" correlation and Netdata-style metric alerts that notify but never apply policy. `paqtra metrics …` covers the same from the terminal. [Metrics →](docs/metrics.md) · [Alerts →](docs/metric-alerts.md) · [Anomalies →](docs/anomaly-detection.md) · [Apps →](docs/app-collectors.md)
 
 ![Hubble flows with verdict coloring](docs/ux/01-flows.png)
+
+![Flow insights: top talkers, drops by cause, spikes, changes, audit and fan-out](docs/ux/09-flow-insights.png)
+
+![The datapath, live](docs/ux/10-datapath.png)
 
 ![Service map from observed flows](docs/ux/04-service-map.png)
 

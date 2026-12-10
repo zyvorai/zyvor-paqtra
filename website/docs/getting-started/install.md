@@ -51,6 +51,20 @@ cd ../web-ui && npm ci && npm run build  # Web dashboard
 
 See [QUICKSTART.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/QUICKSTART.md) for the Docker Compose and manual web-stack paths.
 
+### Remote deploy over SSH
+
+`scripts/deploy-remote.sh <host> <user> --key` builds the images on the host and installs the chart with Helm. `--stack` decides what it does to the cluster:
+
+| `--stack=` | Behaviour |
+|---|---|
+| `auto` (default; `--paqtra-only` means `skip`) | Reuse a reachable cluster as is. K3s, the CNI and Cilium are never installed or changed, and Paqtra goes into its own namespace. The full stack is installed only on a bare host. |
+| `full` | Always run the K3s + Cilium + Hubble setup (fresh hosts only). |
+| `skip` | Never touch the cluster stack. |
+
+Without Cilium the node agent stays off and flow views stay empty. The admin password is generated on the first run, kept across upgrades and saved to `~/paqtra-admin-password` on the host. The sign-in page shows the command that reads it from the cluster.
+
+The UI's self-signed certificate is kept in a Secret (`tls.persist`, default on), so a browser accepts it once and not after every restart. Add the address people browse to with `tls.extraIPs` or `tls.extraDNS`.
+
 ## Deployment options
 
 | Method | Command |
