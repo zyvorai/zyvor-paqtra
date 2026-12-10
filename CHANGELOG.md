@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-10
+
 ### Added
 
 - **SLO burn rate.** `GET /api/v1/slo/targets/{id}/burn-rate`, `paqtra flows burn-rate`, MCP `paqtra_slo_burn_rate`: multiwindow, multi-burn-rate evaluation (SRE Workbook table 5-8: page at 14.4x over 1h/5m and 6x over 6h/30m, ticket at 1x over 3d/6h) over stored flow history. Windows the store does not reach back over report `insufficient_history`; windows with under 20 judged flows report `insufficient_data`. Notifies only. [docs/flow-insights.md](docs/flow-insights.md)

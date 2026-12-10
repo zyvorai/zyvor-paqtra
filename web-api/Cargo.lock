@@ -1585,7 +1585,7 @@ dependencies = [
 
 [[package]]
 name = "paqtra-api"
-version = "2.2.6"
+version = "2.3.0"
 dependencies = [
  "anyhow",
  "argon2",
@@ -1623,7 +1623,7 @@ dependencies = [
 
 [[package]]
 name = "paqtra-metrics"
-version = "2.2.6"
+version = "2.3.0"
 dependencies = [
  "flate2",
  "libc",

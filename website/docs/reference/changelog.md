@@ -10,6 +10,8 @@ The latest 20 entries. The full history is in [CHANGELOG.md](https://github.com/
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-10
+
 ### Added
 
 - **SLO burn rate.** `GET /api/v1/slo/targets/{id}/burn-rate`, `paqtra flows burn-rate`, MCP `paqtra_slo_burn_rate`: multiwindow, multi-burn-rate evaluation (SRE Workbook table 5-8: page at 14.4x over 1h/5m and 6x over 6h/30m, ticket at 1x over 3d/6h) over stored flow history. Windows the store does not reach back over report `insufficient_history`; windows with under 20 judged flows report `insufficient_data`. Notifies only. [docs/flow-insights.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/flow-insights.md)
