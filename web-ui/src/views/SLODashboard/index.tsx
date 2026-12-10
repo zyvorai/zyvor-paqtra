@@ -12,6 +12,7 @@ import ExportButton from '../../components/ExportButton';
 import PagePulse from '../../components/kit/PagePulse';
 import { useChanged } from '../../components/kit/useSeries';
 import { countTone } from '../../components/kit/tone';
+import BurnRate from './BurnRate';
 
 function statusIcon(s: string) {
   if (s === 'met') return <CheckCircle className="w-5 h-5 text-green-400" />;
@@ -140,6 +141,7 @@ const SLODashboard: React.FC = () => {
                   <div className={`h-full rounded-full ${hasData ? budgetColor(remaining, s.budget_total) : 'bg-slate-600'} transition-all`} style={{ width: `${Math.max(budgetPct, 0)}%` }} />
                 </div>
               </div>
+              {s.id ? <BurnRate id={s.id} /> : null}
               {s.measurement && <div className="text-xs text-slate-500 mt-2">{s.measurement}</div>}
             </div>
           );

@@ -2262,3 +2262,160 @@ code {
 .verdict-badge.dropped { color: var(--danger); }
 .verdict-badge.audit { color: var(--accent-amber); }
 .verdict-badge.redirected { color: var(--accent-cyan); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Modern layer (apple.com-style). Last in the file on purpose: it only
+   restyles surfaces, type and spacing, never layout semantics, so removing
+   this block restores the previous look. Light is the default-quiet theme,
+   dark is true black with #1d1d1f surfaces.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 40px rgba(0, 0, 0, 0.05);
+  --gap-page: clamp(20px, 2.2vw, 28px);
+}
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+body { letter-spacing: -0.011em; }
+
+/* Display type: large, tight, quiet. */
+.hero h1,
+.page-hero h1,
+.login-info h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.hero h1 { font-size: clamp(36px, 5vw, 64px); }
+.page-hero { max-width: 980px; margin: clamp(20px, 4vw, 48px) 0 clamp(20px, 3vw, 36px); padding: 0; }
+.page-hero h1 { font-size: clamp(32px, 4.2vw, 56px); margin: 4px 0 12px; }
+.page-hero p:not(.eyebrow),
+.hero p {
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+  max-width: 62ch;
+}
+
+/* Eyebrow: sentence-case label, not a shouting tracked caps line. */
+.eyebrow {
+  font-size: 13px !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--text-secondary) !important;
+}
+.page-hero .eyebrow, .hero .eyebrow { color: var(--apple-blue) !important; font-size: 15px !important; }
+
+/* Surfaces: borderless tiles on the page tone, big soft radius. */
+.grid { gap: var(--gap-page); }
+.card {
+  border: 0;
+  border-radius: var(--radius-3xl);
+  padding: clamp(22px, 2.4vw, 34px);
+  box-shadow: var(--card-shadow);
+}
+.card::after { display: none; }
+[data-theme="dark"] .card { box-shadow: none; background: var(--bg-elevated); }
+[data-theme="dark"] .card:hover { transform: none; box-shadow: none; }
+.card h2, .card h3 { letter-spacing: -0.022em; }
+.card h3 { font-size: 21px; margin-bottom: 6px; }
+.card p { letter-spacing: -0.008em; }
+
+/* Figures: bigger numerals with quiet captions. */
+.metrics { border: 0; gap: 8px 20px; margin-top: 20px; }
+.metrics div { padding: 6px 0; }
+.metrics b { font-size: clamp(24px, 2.4vw, 34px); font-weight: 600; letter-spacing: -0.03em; }
+.metrics span { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+/* Buttons: compact pills for tools, blue pill for the one main action. */
+button, .buttonlike, .buildbutton {
+  font-size: 15px;
+  padding: 8px 18px;
+  min-height: 38px;
+  letter-spacing: -0.01em;
+  border-color: transparent;
+  background: var(--hover-fill);
+}
+button:hover, .buttonlike:hover, .buildbutton:hover { background: var(--hover-fill-strong); }
+button.primary { background: var(--apple-blue); color: #fff; border-color: transparent; }
+button.primary:hover { background: var(--apple-blue-hover); }
+button:active { transform: scale(0.98); }
+button:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.35); }
+
+/* Tables: airy rows, hairlines only between them. */
+.viz-table { border-collapse: collapse; width: 100%; }
+.viz-table th { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--text-tertiary); text-transform: none; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.viz-table td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.viz-table th.num, .viz-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.viz-table tbody tr:last-child td { border-bottom: 0; }
+.viz-table tbody tr:hover td { background: var(--hover-fill); }
+.viz-table td.strong { font-weight: 500; color: var(--text-primary); }
+.viz-table-wrap { border-radius: var(--radius-lg); }
+
+/* Inputs: soft filled fields, ring on focus. */
+.filters input, .filters select, .board-toolbar input, .board-toolbar select {
+  border: 0;
+  background: var(--bg-elevated-2);
+  border-radius: var(--radius-md);
+  min-height: 38px;
+  padding: 6px 12px;
+}
+.filters input:focus, .filters select:focus { outline: none; box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.4); }
+
+/* Nav: thinner hairline, a touch more blur. */
+.nav { border-bottom-color: var(--border); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); }
+
+/* Login: centered, spacious, one calm card. */
+.login-shell { gap: clamp(32px, 6vw, 96px); }
+.login-info h1 { font-size: clamp(36px, 4.6vw, 56px); }
+.login-card { max-width: 380px; padding: 32px; background: var(--bg-elevated); border-radius: var(--radius-3xl); box-shadow: var(--card-shadow); }
+.login-card input { min-height: 44px; border-radius: var(--radius-md); border: 0; background: var(--bg-elevated-2); padding: 8px 14px; font-size: 16px; }
+.login-card input:focus { outline: none; box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.4); }
+.login-card .primary { min-height: 44px; font-size: 16px; }
+
+/* Motion stays gentle and honours the user's setting. */
+@media (prefers-reduced-motion: reduce) {
+  .card, button { transition: none !important; }
+}
+
+/* ── At-a-glance tiles (Overview) ─────────────────────────────────────── */
+.insight-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--gap-page); margin: 0 0 clamp(24px, 3vw, 40px); }
+.insight-tile {
+  display: flex; flex-direction: column; gap: 6px; min-height: 168px;
+  padding: clamp(20px, 2vw, 28px); border-radius: var(--radius-3xl);
+  background: var(--bg-elevated); box-shadow: var(--card-shadow);
+  color: var(--text-primary); text-decoration: none;
+  transition: transform .3s var(--ease-apple), box-shadow .3s var(--ease-apple);
+}
+a.insight-tile:hover { transform: translateY(-3px) scale(1.01); }
+a.insight-tile:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 113, 227, .45); }
+.insight-tile__eyebrow { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.insight-tile__headline { font-size: clamp(24px, 2.4vw, 34px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: anywhere; margin-top: 4px; }
+.insight-tile__detail { font-size: 14px; color: var(--text-secondary); letter-spacing: -0.008em; }
+.insight-tile__bars { list-style: none; margin: auto 0 0; padding: 10px 0 0; display: grid; gap: 5px; }
+.insight-tile__bars li { height: 5px; border-radius: 3px; background: var(--hover-fill); overflow: hidden; }
+.insight-tile__bars i { display: block; height: 100%; border-radius: 3px; background: var(--apple-blue); }
+.insight-tile.tone-warn .insight-tile__bars i { background: var(--accent-amber); }
+.insight-tile--loading { gap: 10px; }
+.insight-tile--loading span { height: 14px; border-radius: 7px; background: var(--hover-fill); animation: tilePulse 1.4s ease-in-out infinite; }
+.insight-tile--loading span:nth-child(1) { width: 45%; } .insight-tile--loading span:nth-child(2) { width: 75%; height: 28px; } .insight-tile--loading span:nth-child(3) { width: 60%; }
+@keyframes tilePulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .insight-tile, .insight-tile--loading span { transition: none; animation: none; } a.insight-tile:hover { transform: none; } }
+
+/* ── One chart style ──────────────────────────────────────────────────── */
+:root {
+  --chart-1: #0a84ff; --chart-2: #30d158; --chart-3: #ff9f0a; --chart-4: #ff453a;
+  --chart-5: #bf5af2; --chart-6: #64d2ff; --chart-grid: var(--border); --chart-axis: var(--text-tertiary);
+}
+/* Recharts: hairline dashed grid, no axis lines, small quiet ticks, glass tooltip. */
+.recharts-cartesian-grid line { stroke: var(--chart-grid); stroke-opacity: .55; stroke-dasharray: 2 4; }
+.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: transparent; }
+.recharts-cartesian-axis-tick-value { fill: var(--chart-axis); font-size: 11px; letter-spacing: -0.005em; }
+.recharts-legend-item-text { color: var(--text-secondary) !important; font-size: 12px; }
+.recharts-default-tooltip { padding: 8px 12px !important; }
+.recharts-tooltip-cursor { fill: var(--hover-fill); stroke: var(--border); }
+.recharts-line-curve { stroke-linecap: round; stroke-width: 2.25; }
+.recharts-sector { stroke: var(--bg-elevated); stroke-width: 2; }
+.sparkline { color: var(--chart-1); overflow: visible; }

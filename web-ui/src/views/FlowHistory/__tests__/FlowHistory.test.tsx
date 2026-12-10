@@ -10,7 +10,7 @@ import FlowHistory from '../index';
 
 vi.mock('../../../services/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../services/api')>();
-  return { ...actual, fetchFlowHistory: vi.fn(), fetchFlowTimeline: vi.fn() };
+  return { ...actual, fetchFlowHistory: vi.fn(), fetchFlowTimeline: vi.fn(), fetchFlowTop: vi.fn() };
 });
 
 const m = vi.mocked(api);
@@ -46,6 +46,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   m.fetchFlowTimeline.mockImplementation(() => ok(timeline()));
   m.fetchFlowHistory.mockImplementation(() => ok(history()));
+  m.fetchFlowTop.mockImplementation(() => ok({ total_flows: 0 }));
 });
 
 describe('FlowHistory: loading and results', () => {

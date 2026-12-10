@@ -6,6 +6,7 @@ import { fetchServiceMap } from '../../services/api';
 import { Board, Card, Eyebrow, Warning, Empty, Toolbar } from '../../components/Board';
 import PagePulse from '../../components/kit/PagePulse';
 import { useChanged } from '../../components/kit/useSeries';
+import ObservedEdges from './ObservedEdges';
 import NetworkGraph, { type GraphEdge, type GraphNode } from '../../components/NetworkGraph';
 
 type Node = { id?: string; name?: string; namespace?: string };
@@ -68,6 +69,7 @@ export default function ServiceMap() {
         </Toolbar>
         <NetworkGraph nodes={graphNodes} edges={graphEdges} label="Service map graph" />
       </Card>
+      <ObservedEdges />
       <Card span={2}>
         <Eyebrow>SERVICES</Eyebrow>
         {nodes.length === 0 ? <Empty>No services mapped yet.</Empty> : null}

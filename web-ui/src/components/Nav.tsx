@@ -86,7 +86,7 @@ export default function Nav({
     <nav className="nav" aria-label="Global" ref={navRef}>
       <div className="nav-inner">
         <button type="button" className="brand" onClick={() => go('/')} aria-label="Paqtra home">
-          <img src="/zyvor-logomark.svg" alt="" className="brand-mark" aria-hidden />
+          <img src="/paqtra-logomark.svg" alt="" className="brand-mark" aria-hidden />
           Paqtra
         </button>
         <div className="navlinks">
