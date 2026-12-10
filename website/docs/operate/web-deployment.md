@@ -190,6 +190,10 @@ kubectl create secret generic paqtra-secrets \
   --from-literal=jwt-secret="${JWT_SECRET}"
 ```
 
+### Built-in self-signed certificate
+
+Without an Ingress, the chart's UI serves HTTPS with a self-signed certificate. By default (`tls.persist: true`) it is created once in a Secret named `<release>-ui-tls`, reused on upgrades and restarts, and kept when the release is uninstalled, so a browser accepts it once. Put the address people browse to in `tls.extraIPs` / `tls.extraDNS`. `tls.persist: false` generates a new certificate on every UI pod start. For anything beyond a lab, use cert-manager as below.
+
 ### TLS/HTTPS Setup
 
 Using cert-manager for automatic certificate management:

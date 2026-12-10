@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-10
+
 ### Added
 
 - **SLO burn rate.** `GET /api/v1/slo/targets/{id}/burn-rate`, `paqtra flows burn-rate`, MCP `paqtra_slo_burn_rate`: multiwindow, multi-burn-rate evaluation (SRE Workbook table 5-8: page at 14.4x over 1h/5m and 6x over 6h/30m, ticket at 1x over 3d/6h) over stored flow history. Windows the store does not reach back over report `insufficient_history`; windows with under 20 judged flows report `insufficient_data`. Notifies only. [docs/flow-insights.md](docs/flow-insights.md)
@@ -25,13 +27,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MCP now 50 tools, still all read-only.
 - `docs/RESEARCH.md`: comparison with Hubble, Retina, Inspektor Gadget, Beyla, Coroot, Pixie, Kentik and OpenTelemetry conventions, with ranked ideas and rejected ones.
 
+- **Flow insights in the web UI.** Flow History gets an Insights panel (top talkers, drops by cause, drop spikes, changes since a baseline, policy audit, fan-out); the SLO page shows per-target burn rate with budget-exhaustion time; Service Map lists observed edges with drop ratios; Flow Exporter shows the Hubble `labelsContext` cardinality advisor and an OTLP download. Read-only; nothing is wired to policy apply.
+- **Overview "At a glance" tiles:** top talker, drops by cause with a sparkline, drop spikes and SLO burn. Each tile loads on its own and shows an idle state when its source is unavailable.
+- **Command palette (Cmd/Ctrl+K)** with quick actions (toggle theme, sign out), recent pages and ranked search over every view.
+- **Health banner:** a dismissible strip that says what is missing (Kubernetes, then Hubble or flow ingest, then cache) instead of leaving views silently empty.
+- **Paqtra logo and mark** replace the Zyvor mark in the app, favicon and manifest.
+- **Login help:** the sign-in page names the default user (`admin`) and shows the command that reads the generated password, with a Copy button.
+- **`deploy-remote.sh --stack=auto|full|skip`** (default `auto`, alias `--paqtra-only`): a reachable cluster is reused as is and its K3s, CNI and Cilium are never installed or changed; the full K3s + Cilium + Hubble stack goes onto bare hosts only. The node agent is enabled only where Cilium exists.
+- **Chart: `tls.persist`** (default on) keeps the UI's self-signed certificate in a Secret (`<release>-ui-tls`, kept on uninstall) so browsers accept it once; `tls.extraIPs` and `tls.extraDNS` add names to it. `tls.persist=false` restores a new certificate per UI start.
+
 ### Fixed
 
+- **Login page** no longer advertises a lab default password (`Admin@321`) that did not work.
+- `npm audit` finding fixed in the web UI: `cross-spawn` 7.0.6 to 7.1.2 (critical, Windows command injection, dev-only via eslint) and `minimatch` 11.0.9 to 11.0.12.
+- Web UI test setup now always reports reduced motion; jsdom 31.1 ships its own `matchMedia`, which let a count-up animation run and broke two FlowHistory tests.
 - `paqtra_flow_history` and `paqtra_flow_timeline` MCP tools could not pass `from`, `to`, `verdict`, `pod`, `port` or `bucket_secs`, so an agent could only read the last hour; they now can.
 - A window value ending in a multi-byte character (for example `3é`) panicked `slo::window_minutes` when creating an SLO; it is now rejected with the normal 400.
 
 ### Changed
 
+- **Web UI look and feel:** Apple-style layer (large tight type, borderless soft surfaces, compact pill buttons, airy tables), one shared chart style (`--chart-1..6` tokens, smooth sparklines, frosted tooltips), network graph hover that highlights a node's neighbours, empty states and mobile polish.
+- **Web UI dependencies** upgraded to the latest compatible versions, including TypeScript 5.9 to 6.0 (`baseUrl` removed from `tsconfig.json`), vite 8.4, eslint 10.16, vitest 5.1, jsdom 31.1 and axios 1.22. TypeScript 7 stays held back: `typescript-eslint` supports only TypeScript below 6.1.
+- `deploy-remote.sh` generates the admin password (kept across upgrades, saved to `~/paqtra-admin-password`) instead of a fixed lab default.
+- The Overview warning now says what failed ("Live flow statistics need Hubble") instead of claiming the API is unreachable.
 - Dependency refresh (all three lockfiles via `cargo update`, `web-ui` and `website` via `npm update`). Major bumps:
   - `kube` 4.2 to 5.1 and `k8s-openapi` 0.28 to 0.29; the `v1_32` feature is gone in 0.29, so the binding is now `v1_35` (no source changes needed, timestamps were already `jiff`).
   - `axum-server` 0.8 to 0.9 (no source changes).

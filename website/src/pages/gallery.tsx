@@ -22,6 +22,11 @@ const TOUR: Shot[] = [
   {src: '/06-policies.png', caption: 'Policies'},
   {src: '/07-ebpf.png', caption: 'eBPF inventory (read-only)'},
   {src: '/08-diagnostics.png', caption: 'Diagnostics'},
+  {src: '/09-flow-insights.png', caption: 'Flow insights: top talkers, drops by cause, spikes, changes, audit, fan-out'},
+  {src: '/10-datapath.png', caption: 'The datapath, live'},
+  {src: '/11-flow-exporter.png', caption: 'Hubble metric cardinality advisor and OTLP export'},
+  {src: '/12-command-palette.png', caption: 'Command palette (Cmd/Ctrl+K)'},
+  {src: '/13-light-mode.png', caption: 'Light mode'},
 ];
 
 function ShotCard({shot}: {shot: Shot}) {
