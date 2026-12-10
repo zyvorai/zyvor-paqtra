@@ -25,7 +25,7 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
-      {{- if .Values.tls.enabled }}
+      {{- if and .Values.tls.enabled (not .Values.tls.persist) }}
       initContainers:
         - name: gen-cert
           image: {{ .Values.tls.opensslImage | quote }}
@@ -126,5 +126,11 @@ spec:
           emptyDir: {}
         {{- if .Values.tls.enabled }}
         - name: tls-certs
+          {{- if .Values.tls.persist }}
+          secret:
+            secretName: {{ include "paqtra.fullname" . }}-ui-tls
+            defaultMode: 0440
+          {{- else }}
           emptyDir: {}
+          {{- end }}
         {{- end }}
