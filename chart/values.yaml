@@ -140,6 +140,13 @@ ui:
 # only when TLS is terminated by a trusted ingress/proxy.
 tls:
   enabled: true
+  # Keep one self-signed certificate in a Secret (created on first install, reused on
+  # upgrades and restarts) so browsers accept it once. false = a new certificate per pod
+  # start from an init container.
+  persist: true
+  # Extra names/addresses in the certificate, e.g. the node IP people browse to.
+  extraIPs: []
+  extraDNS: []
   opensslImage: docker.io/alpine/openssl:3.3.2
 
 # -- Node agent (DaemonSet on every node, like Cilium agent)

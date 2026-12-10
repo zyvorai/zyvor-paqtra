@@ -172,7 +172,7 @@ export default function Overview() {
             source: stats.source,
           });
           mark('flows');
-        } else noteErr(f.error);
+        } else noteErr('Live flow statistics need Hubble, which is not reachable. Stored-flow tiles are unaffected.');
       });
     };
 
@@ -369,7 +369,7 @@ export default function Overview() {
 
       {err ? (
         <p className="warning">
-          API unreachable or partial failure — showing only live responses. No demo data.
+          Some live data could not be loaded, so only what responded is shown. No demo data.
           <br />
           <span style={{ fontSize: 12, opacity: 0.85 }}>{err}</span>
         </p>

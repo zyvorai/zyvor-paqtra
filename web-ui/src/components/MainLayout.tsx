@@ -1,10 +1,11 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Nav from './Nav';
-import GlobalSearch from './GlobalSearch';
+import GlobalSearch, { RECENT_KEY } from './GlobalSearch';
+import HealthBanner from './HealthBanner';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import PageHero from './PageHero';
 import { useAuthStore } from '../stores/authStore';
@@ -22,6 +23,13 @@ export default function MainLayout() {
   });
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  useEffect(() => {
+    if (location.pathname === '/') return;
+    try {
+      const prev = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as string[];
+      localStorage.setItem(RECENT_KEY, JSON.stringify([location.pathname, ...prev.filter((p) => p !== location.pathname)].slice(0, 5)));
+    } catch { /* storage unavailable: recents are a nicety */ }
+  }, [location.pathname]);
   useKeyboardShortcuts({ onToggleSearch: () => setPaletteOpen((o) => !o), navigate });
   const actions = useMemo(
     () => [
@@ -45,6 +53,7 @@ export default function MainLayout() {
         }}
       />
       <GlobalSearch isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} actions={actions} />
+      <HealthBanner />
       <main>
         <div key={location.pathname}>
           {!isOverview && hero && <PageHero eyebrow={hero.eyebrow} title={hero.title} lede={hero.lede} tint={hero.tint} />}

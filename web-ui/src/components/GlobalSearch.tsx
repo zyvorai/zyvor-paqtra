@@ -91,6 +91,17 @@ const ALL_RESULTS: SearchResult[] = [
   { label: 'Settings', path: '/settings', category: 'System', icon: <Zap className="w-4 h-4" /> },
 ];
 
+export const RECENT_KEY = 'paqtra-recent';
+
+function readRecent(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 export interface PaletteAction {
   label: string;
   run: () => void;
@@ -132,7 +143,11 @@ const GlobalSearch: React.FC<Props> = ({ isOpen, onClose, actions = [] }) => {
         .filter((x) => x.s >= 0)
         .sort((a, b) => a.s - b.s)
         .map((x) => x.it)
-    : [...items.filter((i) => i.tag === 'Action'), ...items.filter((i) => i.tag !== 'Action')];
+    : (() => {
+        const recent = isOpen ? readRecent() : [];
+        const recents = recent.flatMap((p) => items.filter((i) => i.key === p)).map((i) => ({ ...i, key: `recent:${i.key}`, tag: 'Recent' }));
+        return [...items.filter((i) => i.tag === 'Action'), ...recents, ...items.filter((i) => i.tag !== 'Action')];
+      })();
 
   useEffect(() => {
     if (isOpen) {
