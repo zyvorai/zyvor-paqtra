@@ -26,13 +26,12 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-# Runner routing. Heavy, trusted jobs (push / tag / dispatch) run on the org
-# self-hosted pool (labels self-hosted, zyvor-build, docker; Linux x86_64 only);
-# pull_request events, and macOS/arm jobs, stay on GitHub-hosted runners.
-# fromJSON turns the string result into a runs-on label string or list.
-#
-# Called from release-dry-run.yml on pull_request, github.event_name is the
-# caller's event, so dry runs from PRs stay hosted. Tag push / dispatch use the pool.
+# Runner routing. Every job runs on GitHub-hosted runners (ubuntu-latest,
+# the native arm runner for arm64, and macOS for the macOS CLI). The org's
+# self-hosted pool (labels self-hosted, zyvor-build, docker) was used for
+# tag pushes before, but with no runner online a tag's jobs queue for 24 hours
+# and GitHub cancels them (v2.2.6 on 2026-12-07, v2.3.0 on 2026-12-10), so no
+# release was ever published. The PR dry run exercises the same hosted jobs.
 jobs:
   # ─── Version gate ────────────────────────────────────────────────────
   # The CLI, the chart and every image share one version. A tag that
@@ -40,7 +39,7 @@ jobs:
   # a different version than it claims to be.
   meta:
     name: Version check
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '"ubuntu-latest"' || '["self-hosted","zyvor-build","docker"]') }}
+    runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
       publish: ${{ steps.v.outputs.publish }}
@@ -109,7 +108,7 @@ jobs:
   build-cli:
     name: CLI (${{ matrix.name }})
     needs: meta
-    runs-on: ${{ fromJSON(matrix.os == 'ubuntu-latest' && github.event_name != 'pull_request' && '["self-hosted","zyvor-build","docker"]' || format('"{0}"', matrix.os)) }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -186,7 +185,7 @@ jobs:
   assets:
     name: Checksums, SBOM, chart
     needs: [meta, build-cli]
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '"ubuntu-latest"' || '["self-hosted","zyvor-build","docker"]') }}
+    runs-on: ubuntu-latest
     permissions:
       contents: write   # attach assets to the release
       packages: write   # push the chart to ghcr
@@ -280,7 +279,7 @@ jobs:
     name: Homebrew tap
     needs: [meta, assets]
     if: needs.meta.outputs.publish == 'true' && needs.meta.outputs.latest == 'true'
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '"ubuntu-latest"' || '["self-hosted","zyvor-build","docker"]') }}
+    runs-on: ubuntu-latest
     steps:
       - name: Token present?
         id: gate
@@ -326,7 +325,7 @@ jobs:
     name: ${{ matrix.image }} (${{ matrix.arch }})
     needs: meta
     # amd64 leg uses the pool outside pull_request; arm64 stays on the hosted arm runner.
-    runs-on: ${{ fromJSON(matrix.arch == 'amd64' && github.event_name != 'pull_request' && '["self-hosted","zyvor-build","docker"]' || format('"{0}"', matrix.runner)) }}
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       packages: write
@@ -370,7 +369,7 @@ jobs:
     name: Multi-arch ${{ matrix.image }}
     needs: [meta, build-image]
     if: needs.meta.outputs.publish == 'true'
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '"ubuntu-latest"' || '["self-hosted","zyvor-build","docker"]') }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -418,7 +417,7 @@ jobs:
   binary-images:
     name: Agent + CLI images
     needs: [meta, build-cli]
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '"ubuntu-latest"' || '["self-hosted","zyvor-build","docker"]') }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -479,7 +478,7 @@ jobs:
   mcp-image:
     name: MCP server image
     needs: meta
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '"ubuntu-latest"' || '["self-hosted","zyvor-build","docker"]') }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -526,7 +525,7 @@ jobs:
     name: Publish to the MCP Registry
     needs: [meta, mcp-image]
     if: needs.meta.outputs.publish == 'true'
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '"ubuntu-latest"' || '["self-hosted","zyvor-build","docker"]') }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write   # GitHub OIDC login to the MCP Registry, no long-lived token
