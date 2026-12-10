@@ -312,6 +312,94 @@ export const fetchFlowHistory = (params: FlowHistoryParams) =>
 export const fetchFlowTimeline = (params: Omit<FlowHistoryParams, 'limit' | 'offset'>) =>
   api.get<FlowTimelineResponse>('/flows/history/timeline', { params });
 
+// Flow insights: read-only views derived from stored flow history.
+export type FlowGranularity = 'namespace' | 'workload' | 'pod';
+type InsightRange = Omit<FlowHistoryParams, 'limit' | 'offset'>;
+
+export interface InsightContext {
+  range?: { from: string; to: string };
+  coverage?: { oldest: string | null; durable: boolean; range_starts_before_oldest: boolean; retention_days: number };
+  capture?: { note: string };
+}
+export interface EdgeRef { source: string; destination: string; protocol: string }
+export interface InsightEdge {
+  source: string; destination: string; protocol: string;
+  forwarded: number; dropped: number; other: number; total: number;
+  drop_ratio: number | null; flows_per_sec: number;
+  drop_reasons: { reason: string; dropped: number }[];
+  ports: { port: number; flows: number }[]; port_count: number;
+}
+export interface InsightService {
+  service: string; inbound_flows: number; inbound_dropped: number; inbound_drop_ratio: number | null;
+  inbound_flows_per_sec: number; outbound_flows: number; outbound_dropped: number; outbound_drop_ratio: number | null;
+}
+export interface EdgesResponse extends InsightContext {
+  granularity: string; edges: InsightEdge[]; services: InsightService[]; total_flows: number; truncated: boolean;
+}
+export interface DiffResponse extends InsightContext {
+  granularity: string;
+  counts: { baseline_edges: number; current_edges: number; new_edges: number; gone_edges: number; drop_regressions: number; rate_changes: number };
+  new_edges: { edge: EdgeRef; flows: number; dropped: number; drop_ratio: number | null }[];
+  gone_edges: { edge: EdgeRef; flows: number; dropped: number; drop_ratio: number | null }[];
+  drop_regressions: { edge: EdgeRef; baseline_drop_ratio: number | null; current_drop_ratio: number; current_dropped: number; current_flows: number }[];
+  rate_changes: { edge: EdgeRef; baseline_flows_per_sec: number; current_flows_per_sec: number; factor: number }[];
+}
+export interface TalkerRanking { entries: { name: string; flows: number; share: number; dropped: number; drop_ratio: number | null }[]; distinct: number }
+export interface TopResponse extends InsightContext {
+  total_flows: number; sources: TalkerRanking; destinations: TalkerRanking; ports: TalkerRanking; note: string;
+}
+export interface DropsResponse extends InsightContext {
+  total_flows: number; total_dropped: number; drop_ratio: number | null;
+  classes: { class: string; dropped: number; share: number }[];
+  reasons: { reason: string; class: string; dropped: number; share: number; edges: number;
+    top_edges: { source: string; destination: string; protocol: string; port: number; dropped: number }[] }[];
+  caveat: string;
+}
+export interface SpikesResponse extends InsightContext {
+  status: string; typical_dropped_per_bucket: number; threshold_dropped_per_bucket: number; episodes_total: number;
+  episodes: { start: number; end: number; dropped: number; forwarded: number; peak_dropped: number; peak_start: number; peak_vs_typical: number | null }[];
+  note: string;
+}
+export interface AuditResponse extends InsightContext {
+  audit_flows: number; edges_total: number; guidance: string;
+  edges: { source: string; destination: string; protocol: string; flows: number; ports: number[]; port_count: number }[];
+  destination_namespaces: { namespace: string; flows: number; edges: number }[];
+}
+export interface FanoutResponse extends InsightContext {
+  sources_seen: number; suspects: number; caveat: string;
+  sources: { source: string; destinations: number; max_ports_on_one_destination: number; flows: number; dropped: number;
+    drop_ratio: number | null; suspect: boolean; reasons: string[]; sample_destinations: string[] }[];
+}
+export interface CardinalityResponse extends InsightContext {
+  budget: number; recommended: string | null; recommended_labels_context: string | null; notes: string[];
+  observed: { namespaces: number; workloads: number; pods: number; ports: number; protocols: number; drop_reasons: number; flows: number };
+  contexts: { context: string; labels_context: string; flow_series: number; drop_series: number; total_series: number; risk: string; fits_budget: boolean }[];
+}
+
+const insight = <T>(path: string, params: object) => api.get<T>(`/flows/history/${path}`, { params });
+export const fetchFlowEdges = (p: InsightRange & { granularity?: FlowGranularity }) => insight<EdgesResponse>('edges', p);
+export const fetchFlowDiff = (p: InsightRange & { granularity?: FlowGranularity; baseline_from?: string; baseline_to?: string }) =>
+  insight<DiffResponse>('diff', p);
+export const fetchFlowTop = (p: InsightRange & { granularity?: FlowGranularity }) => insight<TopResponse>('top', p);
+export const fetchFlowDrops = (p: InsightRange & { granularity?: FlowGranularity }) => insight<DropsResponse>('drops', p);
+export const fetchFlowSpikes = (p: InsightRange) => insight<SpikesResponse>('spikes', p);
+export const fetchFlowAudit = (p: InsightRange & { granularity?: FlowGranularity }) => insight<AuditResponse>('audit', p);
+export const fetchFlowFanout = (p: InsightRange & { granularity?: FlowGranularity }) => insight<FanoutResponse>('fanout', p);
+export const fetchFlowCardinality = (p: InsightRange & { budget?: number }) => insight<CardinalityResponse>('cardinality', p);
+export const fetchFlowOtlp = (p: InsightRange & { limit?: number }) => insight<unknown>('otlp', p);
+
+export interface BurnTier {
+  severity: string; status: string; firing: boolean; burn_threshold: number;
+  long: { seconds: number; error_ratio: number | null; burn_rate: number | null };
+  short: { seconds: number; error_ratio: number | null; burn_rate: number | null };
+  budget_consumed_pct: number | null; budget_lasts_hours: number | null;
+}
+export interface BurnRateResponse {
+  id: string; name: string; evaluated_at: string;
+  burn_rate: { status: string; target: number; tiers: BurnTier[]; measurement: string };
+}
+export const fetchSloBurnRate = (id: string) => api.get<BurnRateResponse>(`/slo/targets/${encodeURIComponent(id)}/burn-rate`);
+
 // Compliance
 export interface ComplianceFramework {
   id: string;

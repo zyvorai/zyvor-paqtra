@@ -43,8 +43,8 @@ export default function LoginPage() {
   return (
     <div className="login-shell">
       <div className="login-info">
-        <img src="/zyvor-mark.svg" alt="Zyvor" className="login-logo" />
-        <p className="eyebrow">Paqtra · Zyvor</p>
+        <img src="/paqtra-mark.svg" alt="Paqtra" className="login-logo" />
+        <p className="eyebrow">Paqtra</p>
         <h1>Trace every flow.</h1>
         <p>
           See where network traffic goes and why it is allowed or dropped — full-stack observability for Kubernetes
@@ -92,9 +92,6 @@ export default function LoginPage() {
         <button type="submit" className="primary" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
-        <p className="login-hint">
-          Lab default: <code>admin</code> / <code>Admin@321</code>
-        </p>
       </form>
     </div>
   );

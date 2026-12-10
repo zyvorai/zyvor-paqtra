@@ -9,6 +9,7 @@ import { usePageTitle } from '../../hooks/usePageTitle';
 import { useAutoDismiss } from '../../hooks/useAutoDismiss';
 import PagePulse from '../../components/kit/PagePulse';
 import { useChanged } from '../../components/kit/useSeries';
+import Cardinality from './Cardinality';
 
 const STATUS_BADGE: Record<string, string> = { active: 'bg-green-500/15 text-green-400 border-green-500/30', paused: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30', error: 'bg-red-500/15 text-red-400 border-red-500/30' };
 const FORMAT_BADGE: Record<string, string> = { json: 'bg-blue-500/15 text-blue-400 border-blue-500/30', csv: 'bg-green-500/15 text-green-400 border-green-500/30', syslog: 'bg-purple-500/15 text-purple-400 border-purple-500/30', s3: 'bg-orange-500/15 text-orange-400 border-orange-500/30' };
@@ -89,6 +90,7 @@ const FlowExporter: React.FC = () => {
         </div>
       )}
 
+      <Cardinality />
       {loading && <Loader2 className="w-6 h-6 animate-spin text-blue-400 mx-auto my-8" />}
       <div className="space-y-3">
         {configs.map((c) => (

@@ -9,6 +9,7 @@ import {
 import { useAutoRefresh } from '../../hooks/useAutoRefresh';
 import { Board, Card, Eyebrow, Warning, Empty, Toolbar } from '../../components/Board';
 import TimelineChart from './TimelineChart';
+import FlowInsights from './FlowInsights';
 import { PRESETS, RangePreset, formatCount, rangeFor } from './timeline';
 import PagePulse from '../../components/kit/PagePulse';
 import { useChanged } from '../../components/kit/useSeries';
@@ -207,6 +208,8 @@ export default function FlowHistory() {
               <TimelineChart buckets={timeline.buckets} bucketSecs={timeline.bucket_secs} rangeSecs={rangeSecs} loading={loading} />
             )}
           </Card>
+
+          {applied ? <FlowInsights range={applied} /> : null}
 
           {page.total > 0 ? (
             <Card span={3}>

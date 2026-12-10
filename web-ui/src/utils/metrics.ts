@@ -209,7 +209,8 @@ export const windows: { label: string; seconds: number }[] = [
 /** Live 1-second streaming is used up to one hour; longer windows poll. */
 export const streamMaxWindow = 3600;
 
-export const palette = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#14b8a6', '#6366f1', '#eab308'];
+// Canvas cannot read CSS variables per series, so this mirrors the --chart-* tokens in styles.css.
+export const palette = ['#0a84ff', '#30d158', '#ff9f0a', '#ff453a', '#bf5af2', '#64d2ff', '#ff375f', '#a2d92e', '#ff6b2d', '#40c8a8', '#5e5ce6', '#ffd60a'];
 
 /** Charts drawn per instance before a context collapses into one chart. */
 const MAX_INSTANCES = 6;

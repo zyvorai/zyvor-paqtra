@@ -29,7 +29,7 @@ describe('App', () => {
       expect(document.body.querySelector('.login-shell')).toBeTruthy();
     });
     expect(screen.getByRole('button', { name: /Sign in/i })).toBeTruthy();
-    expect(screen.getByText(/Lab default/)).toBeTruthy();
-    expect(screen.getByText(/Admin@321/)).toBeTruthy();
+    // No default credentials are advertised: the admin password is set per install.
+    expect(screen.queryByText(/Admin@321/)).toBeNull();
   });
 });

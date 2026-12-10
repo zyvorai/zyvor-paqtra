@@ -12,6 +12,14 @@
 #   ./scripts/deploy-remote.sh 10.0.1.5 root --key
 #   ./scripts/deploy-remote.sh 10.0.1.5 root mypass --uninstall
 #   ./scripts/deploy-remote.sh --fleet hosts.txt
+#
+# Cluster stack (--stack=MODE, default auto):
+#   auto  Reuse a reachable cluster as is: never install or reconfigure K3s,
+#         the CNI or Cilium on it (Paqtra goes in its own namespace only).
+#         Install the full K3s + Cilium + Hubble stack only on a bare host.
+#   full  Always run the K3s + Cilium + Hubble setup (fresh hosts).
+#   skip  Never touch the cluster stack.
+# Without Cilium the node agent stays off and flow views stay empty.
 # ─────────────────────────────────────────────────────────────
 set -euo pipefail
 
@@ -29,12 +37,16 @@ K3S_MODE=false
 UNINSTALL=false
 FLEET_FILE=""
 KEY_AUTH=false
+STACK_MODE=auto
 
 for arg in "$@"; do
     case "$arg" in
         --quick|--k3s)  ;;  # legacy flags ignored — always Kubernetes
         --uninstall) UNINSTALL=true ;;
         --key)       KEY_AUTH=true; TARGET_PASS="" ;;
+        --stack=auto|--stack=full|--stack=skip) STACK_MODE="${arg#--stack=}" ;;
+        --stack=*)   echo "--stack must be auto, full or skip" >&2; exit 2 ;;
+        --paqtra-only) STACK_MODE=skip ;;
         --fleet)     FLEET_FILE="${4:-}" ;;
     esac
 done
@@ -180,6 +192,29 @@ setup_k8s_stack() {
     info "Setting up K3s + Cilium + Hubble on ${TARGET_HOST}..."
     _ssh bash <<REMOTE
 set -e
+
+# ── Existing cluster? Leave it alone ─────────────────────────
+STACK="${STACK_MODE}"
+cluster_up() {
+    { command -v k3s &>/dev/null && sudo k3s kubectl get nodes &>/dev/null; } ||
+    { command -v kubectl &>/dev/null && kubectl get nodes &>/dev/null; }
+}
+if [ "\$STACK" = auto ] && cluster_up; then STACK=existing; fi
+if [ "\$STACK" = existing ] || [ "\$STACK" = skip ]; then
+    echo "  ✅ Using the existing cluster: K3s, CNI and Cilium are not installed or changed"
+    if [ ! -f "\$HOME/.kube/config" ] && [ -r /etc/rancher/k3s/k3s.yaml -o -f /etc/rancher/k3s/k3s.yaml ]; then
+        mkdir -p "\$HOME/.kube"
+        sudo cp /etc/rancher/k3s/k3s.yaml "\$HOME/.kube/config"
+        sudo chown "\$(id -u):\$(id -g)" "\$HOME/.kube/config"
+        chmod 600 "\$HOME/.kube/config"
+    fi
+    if sudo k3s kubectl get ds -n kube-system cilium &>/dev/null || kubectl get ds -n kube-system cilium &>/dev/null; then
+        echo "  ✅ Cilium found: flows will come from Hubble"
+    else
+        echo "  ⚠️  No Cilium on this cluster: Paqtra installs, but flow views stay empty and the node agent stays off"
+    fi
+    exit 0
+fi
 
 # ── K3s ──────────────────────────────────────────────────────
 if ! command -v k3s &>/dev/null; then
@@ -348,6 +383,12 @@ NS=paqtra
 kubectl get ns "\$NS" >/dev/null 2>&1 || kubectl create namespace "\$NS"
 
 JWT=\$(openssl rand -hex 32)
+# Keep the admin password across upgrades; generate one on a first install.
+ADMIN_PW=\$(kubectl -n "\$NS" get secret paqtra-secret -o jsonpath='{.data.ADMIN_PASSWORD}' 2>/dev/null | base64 -d 2>/dev/null || true)
+[ -n "\$ADMIN_PW" ] || ADMIN_PW=\$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)
+# The node agent reads Cilium: only run it where Cilium is.
+AGENT_ENABLED=false
+kubectl -n kube-system get ds cilium >/dev/null 2>&1 && AGENT_ENABLED=true
 
 echo "Installing Helm release..."
 helm upgrade --install paqtra ${REMOTE_DIR}/chart \
@@ -360,7 +401,7 @@ helm upgrade --install paqtra ${REMOTE_DIR}/chart \
     --set ui.image.repository=localhost/paqtra-ui \
     --set ui.image.tag=latest \
     --set ui.image.pullPolicy=Never \
-    --set agent.enabled=true \
+    --set agent.enabled=\$AGENT_ENABLED \
     --set agent.image.repository=localhost/paqtra \
     --set agent.image.tag=latest \
     --set agent.image.pullPolicy=Never \
@@ -371,7 +412,7 @@ helm upgrade --install paqtra ${REMOTE_DIR}/chart \
     --set api.env.hubbleAddress=hubble-relay.kube-system.svc.cluster.local:80 \
     --set api.env.jwtSecret="\$JWT" \
     --set auth.adminUsername=admin \
-    --set auth.adminPassword=Admin@321 \
+    --set auth.adminPassword="\$ADMIN_PW" \
     --set api.persistence.enabled=true \
     --set api.service.type=NodePort \
     --set ui.service.type=NodePort \

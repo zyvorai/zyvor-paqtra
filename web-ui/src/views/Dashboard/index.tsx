@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCountUp } from '../../hooks/useCountUp';
 import Reveal from '../../components/Reveal';
 import DatapathHero from '../../components/DatapathHero';
+import InsightTiles from './InsightTiles';
 import { buildDigest, dropPackets, type Digest } from '../../components/digest';
 import { PulseFigure } from '../../components/kit/PagePulse';
 import RankedList from '../../components/kit/RankedList';
@@ -373,6 +374,8 @@ export default function Overview() {
           <span style={{ fontSize: 12, opacity: 0.85 }}>{err}</span>
         </p>
       ) : null}
+
+      <InsightTiles />
 
       <section className="overview-stage" aria-labelledby="overview-stage-title">
         <div className="overview-stage__head">

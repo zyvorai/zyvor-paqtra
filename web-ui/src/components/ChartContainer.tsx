@@ -44,9 +44,11 @@ const DEFAULT_COLORS = [
 ];
 
 const tooltipStyle = {
-  backgroundColor: 'var(--bg-elevated)',
-  border: '1px solid var(--border)',
+  backgroundColor: 'var(--bg-glass)',
+  border: '0',
   borderRadius: 'var(--radius-md)',
+  boxShadow: '0 8px 30px rgba(0,0,0,0.18)',
+  backdropFilter: 'blur(16px)',
   fontSize: '12px',
   color: 'var(--text-primary)',
 };
@@ -122,7 +124,7 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
                   dataKey={key}
                   name={dataKeyLabels[key] ?? key}
                   fill={colors[index % colors.length]}
-                  radius={[2, 2, 0, 0]}
+                  radius={[6, 6, 0, 0]}
                   animationDuration={300}
                 />
               ))}

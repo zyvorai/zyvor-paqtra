@@ -18,7 +18,8 @@ export interface Shortcut {
 
 export const shortcuts: Shortcut[] = [
   { keys: '?', description: 'Show keyboard shortcuts', category: 'General' },
-  { keys: '/', description: 'Open global search', category: 'General' },
+  { keys: '/', description: 'Open command palette', category: 'General' },
+  { keys: '⌘K', description: 'Open command palette', category: 'General' },
   { keys: 'r', description: 'Refresh current view', category: 'Actions' },
   { keys: 'g h', description: 'Go to Dashboard', category: 'Navigation' },
   { keys: 'g f', description: 'Go to Flows', category: 'Navigation' },
@@ -53,6 +54,12 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers) {
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      // ⌘K / Ctrl+K toggles the palette from anywhere, including inside inputs.
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        handlersRef.current.onToggleSearch?.();
+        return;
+      }
       // Skip if user is typing in an input
       const tag = (e.target as HTMLElement).tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;

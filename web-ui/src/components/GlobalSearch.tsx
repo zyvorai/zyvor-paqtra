@@ -19,6 +19,7 @@ const ALL_RESULTS: SearchResult[] = [
   { label: 'Nodes', path: '/nodes', category: 'Overview', icon: <Zap className="w-4 h-4" /> },
   { label: 'Cilium Endpoints', path: '/endpoints', category: 'Overview', icon: <Zap className="w-4 h-4" /> },
   // Observability
+  { label: 'Flow History & Insights', path: '/flows/history', category: 'Observability', icon: <Network className="w-4 h-4" /> },
   { label: 'Flow Monitoring', path: '/flows', category: 'Observability', icon: <Network className="w-4 h-4" /> },
   { label: 'Network Topology', path: '/topology', category: 'Observability', icon: <Network className="w-4 h-4" /> },
   { label: 'Traffic Heatmap', path: '/heatmap', category: 'Observability', icon: <Network className="w-4 h-4" /> },
@@ -90,39 +91,68 @@ const ALL_RESULTS: SearchResult[] = [
   { label: 'Settings', path: '/settings', category: 'System', icon: <Zap className="w-4 h-4" /> },
 ];
 
+export interface PaletteAction {
+  label: string;
+  run: () => void;
+}
+
 interface Props {
   isOpen: boolean;
   onClose: () => void;
+  actions?: PaletteAction[];
 }
 
-const GlobalSearch: React.FC<Props> = ({ isOpen, onClose }) => {
+type Item = { key: string; label: string; tag: string; icon: React.ReactNode; run: () => void };
+
+/** Rank: label prefix, then word prefix, then substring; category matches last. */
+function score(label: string, category: string, q: string): number {
+  const l = label.toLowerCase();
+  if (l.startsWith(q)) return 0;
+  if (l.split(/[\s&/-]+/).some((w) => w.startsWith(q))) return 1;
+  if (l.includes(q)) return 2;
+  return category.toLowerCase().includes(q) ? 3 : -1;
+}
+
+/** ⌘K palette: pages and quick actions, frosted like the rest of the shell. */
+const GlobalSearch: React.FC<Props> = ({ isOpen, onClose, actions = [] }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
-  const filtered = query.trim()
-    ? ALL_RESULTS.filter(
-        (r) =>
-          r.label.toLowerCase().includes(query.toLowerCase()) ||
-          r.category.toLowerCase().includes(query.toLowerCase()),
-      )
-    : ALL_RESULTS;
+  const items: Item[] = [
+    ...ALL_RESULTS.map((r) => ({ key: r.path, label: r.label, tag: r.category, icon: r.icon, run: () => navigate(r.path) })),
+    ...actions.map((a) => ({ key: `action:${a.label}`, label: a.label, tag: 'Action', icon: <Zap className="w-4 h-4" />, run: a.run })),
+  ];
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? items
+        .map((it) => ({ it, s: score(it.label, it.tag, q) }))
+        .filter((x) => x.s >= 0)
+        .sort((a, b) => a.s - b.s)
+        .map((x) => x.it)
+    : [...items.filter((i) => i.tag === 'Action'), ...items.filter((i) => i.tag !== 'Action')];
 
   useEffect(() => {
     if (isOpen) {
       setQuery('');
       setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
+      const t = setTimeout(() => inputRef.current?.focus(), 30);
+      return () => clearTimeout(t);
     }
   }, [isOpen]);
 
-  const handleSelect = useCallback(
-    (result: SearchResult) => {
-      navigate(result.path);
+  useEffect(() => {
+    listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [selectedIndex]);
+
+  const choose = useCallback(
+    (it: Item) => {
+      it.run();
       onClose();
     },
-    [navigate, onClose],
+    [onClose],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -137,7 +167,7 @@ const GlobalSearch: React.FC<Props> = ({ isOpen, onClose }) => {
         break;
       case 'Enter':
         e.preventDefault();
-        if (filtered[selectedIndex]) handleSelect(filtered[selectedIndex]);
+        if (filtered[selectedIndex]) choose(filtered[selectedIndex]);
         break;
       case 'Escape':
         e.preventDefault();
@@ -148,72 +178,71 @@ const GlobalSearch: React.FC<Props> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
+  const kbd = { background: 'var(--bg-elevated-2)', color: 'var(--text-secondary)', border: '1px solid var(--border)' };
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh]" onClick={onClose} role="dialog" aria-modal="true" aria-label="Search pages">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-
-      {/* Modal */}
+    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[14vh]" onClick={onClose} role="dialog" aria-modal="true" aria-label="Command palette">
+      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }} />
       <div
-        className="relative w-full max-w-lg mx-4 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl animate-scale-in overflow-hidden"
+        className="relative w-full max-w-xl mx-4 overflow-hidden animate-scale-in"
+        style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 18, boxShadow: '0 24px 80px rgba(0,0,0,0.45)', color: 'var(--text-primary)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Search input */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-700">
-          <Search className="w-5 h-5 text-slate-400" />
+        <div className="flex items-center gap-3 px-5 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
+          <Search className="w-5 h-5" style={{ color: 'var(--text-tertiary)' }} />
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            className="flex-1 bg-transparent text-white placeholder-slate-500 focus:outline-none text-sm"
-            placeholder="Search pages, features..."
+            className="flex-1 bg-transparent focus:outline-none text-base"
+            style={{ color: 'var(--text-primary)' }}
+            placeholder="Search pages and actions"
           />
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors">
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg" style={{ color: 'var(--text-tertiary)' }}>
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Results */}
-        <div className="max-h-80 overflow-y-auto py-2">
+        <div id="palette-list" ref={listRef} role="listbox" className="max-h-96 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <div className="px-5 py-8 text-center text-slate-500 text-sm">
-              No results found for "{query}"
+            <div className="px-5 py-8 text-center text-sm" style={{ color: 'var(--text-tertiary)' }}>
+              No results for “{query}”
             </div>
           ) : (
-            filtered.map((result, i) => (
+            filtered.map((it, i) => (
               <button
-                key={result.path}
-                className={`w-full flex items-center gap-3 px-5 py-2.5 text-left transition-colors ${
-                  i === selectedIndex ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/50 hover:text-slate-100'
-                }`}
-                onClick={() => handleSelect(result)}
+                key={it.key}
+                role="option"
+                aria-selected={i === selectedIndex}
+                data-active={i === selectedIndex}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left rounded-xl"
+                style={{
+                  background: i === selectedIndex ? 'var(--bg-elevated-2)' : 'transparent',
+                  color: i === selectedIndex ? 'var(--text-primary)' : 'var(--text-secondary)',
+                }}
+                onClick={() => choose(it)}
                 onMouseEnter={() => setSelectedIndex(i)}
               >
-                <span className="text-slate-500">{result.icon}</span>
-                <span className="flex-1 text-sm">{result.label}</span>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-700/50 text-slate-400">{result.category}</span>
-                <ArrowRight className="w-3 h-3 text-slate-600" />
+                <span style={{ color: 'var(--text-tertiary)' }}>{it.icon}</span>
+                <span className="flex-1 text-sm">{it.label}</span>
+                <span className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>{it.tag}</span>
+                {i === selectedIndex ? <ArrowRight className="w-3 h-3" style={{ color: 'var(--text-tertiary)' }} /> : null}
               </button>
             ))
           )}
         </div>
 
-        {/* Footer */}
-        <div className="px-5 py-3 border-t border-slate-800 bg-slate-900/50 flex items-center gap-4 text-xs text-slate-500">
-          <span>
-            <kbd className="inline-flex items-center justify-center min-w-[20px] px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-slate-400">&uarr;&darr;</kbd> navigate
-          </span>
-          <span>
-            <kbd className="inline-flex items-center justify-center min-w-[20px] px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-slate-400">Enter</kbd> select
-          </span>
-          <span>
-            <kbd className="inline-flex items-center justify-center min-w-[20px] px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-slate-400">Esc</kbd> close
-          </span>
+        <div className="px-5 py-3 flex items-center gap-4 text-xs" style={{ borderTop: '1px solid var(--border)', color: 'var(--text-tertiary)' }}>
+          <span><kbd className="px-1.5 py-0.5 rounded" style={kbd}>&uarr;&darr;</kbd> navigate</span>
+          <span><kbd className="px-1.5 py-0.5 rounded" style={kbd}>Enter</kbd> open</span>
+          <span><kbd className="px-1.5 py-0.5 rounded" style={kbd}>Esc</kbd> close</span>
         </div>
       </div>
     </div>
