@@ -137,9 +137,9 @@ export default function FlowInsights({ range }: { range: Range }) {
   return (
     <Card span={3}>
       <Eyebrow>INSIGHTS</Eyebrow>
-      <div role="tablist" className="filters board-toolbar" aria-label="Flow insights">
+      <div role="tablist" className="insight-tabs" aria-label="Flow insights">
         {TABS.map((t) => (
-          <button key={t} role="tab" type="button" aria-selected={tab === t} className={tab === t ? 'primary' : 'btn-refresh'} onClick={() => setTab(t)}>
+          <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)}>
             {LABEL[t]}
           </button>
         ))}

@@ -2457,3 +2457,12 @@ a.insight-tile:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(0, 113,
 .login-card, .login-help, .login-help ul, .login-help li { min-width: 0; }
 .login-help code { overflow-wrap: anywhere; }
 .login-cmd { white-space: pre-wrap; word-break: break-all; overflow-x: visible; }
+
+/* Toolbars: buttons keep their natural size instead of stretching across the grid. */
+.filters button { grid-column: auto; justify-self: start; }
+/* Segmented control for tabs. */
+.insight-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 18px; padding: 4px; width: fit-content; max-width: 100%; background: var(--bg-elevated-2); border-radius: var(--radius-pill); }
+.insight-tabs button { min-height: 32px; padding: 4px 16px; font-size: 14px; background: transparent; color: var(--text-secondary); }
+.insight-tabs button:hover { background: var(--hover-fill); }
+.insight-tabs button[aria-selected="true"] { background: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.empty-state-icon { display: flex; justify-content: center; color: var(--text-tertiary); }
