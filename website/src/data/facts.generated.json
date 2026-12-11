@@ -3,7 +3,7 @@
   "mcpName": "io.github.zyvorai/paqtra",
   "mcpImage": "ghcr.io/zyvorai/paqtra-mcp:2.3.0",
   "mcpTools": 50,
-  "docPages": 31,
+  "docPages": 32,
   "builtinAlerts": 45,
   "apiPaths": 106
 }
