@@ -309,6 +309,28 @@ kubectl get clusterrolebinding paqtra-api
 kubectl get sa -n cilium-system paqtra-api
 ```
 
+### Dashboard tiles say "Unavailable" and history queries time out
+
+**Symptom.** The Overview tiles (top talkers, drops by cause, drop spikes) show "Unavailable right now", and Flow History fails, although `/health` reports `flow_ingest` as `ok`. The API log shows `flow query exceeded 5s`.
+
+**Cause.** Flow history is one SQLite file (`flows.db` on the API's data volume). A busy cluster can store millions of flows within hours, and a 24-hour query over that many rows takes longer than the 5-second read limit. The API cuts the query off, and the page reports the data as unavailable. Ingest is unaffected. The same growth can fill the volume: the chart's `persistence.size` defaults to 1Gi, and 1.8 million flows took about 760 MB.
+
+**Check.**
+
+```bash
+curl -s http://<api>/health            # flow_ingest.indexed = rows stored
+kubectl -n paqtra exec deploy/paqtra-api -- ls -la /data
+```
+
+**Fix, in order of effort.**
+
+1. **Keep less.** Lower `PAQTRA_FLOW_RETENTION_DAYS` (default 7). Old rows are purged in the background.
+2. **Purge now.** An admin can call `POST /api/v1/flows/store/purge` with `{"older_than_days": N}`, optionally with a `namespace`. `0` removes everything. The Cluster Health page has the same control, but it does not accept 0 days, so it cannot clear data younger than a day.
+3. **Start fresh.** Scale the API to zero, delete `flows.db`, `flows.db-shm` and `flows.db-wal` from the data volume (leave `paqtra.db` and `metrics/`), and scale back up. History restarts empty and refills from the live Hubble stream. This cannot be undone.
+4. **Give it room.** Raise `persistence.size`, and if queries are only slightly over the limit, raise `PAQTRA_FLOW_QUERY_TIMEOUT_SECS`. Both treat the symptom; retention treats the cause.
+
+In the UI, narrower time ranges on Flow History also stay under the limit.
+
 ### Debug Mode
 
 Enable debug logging:
