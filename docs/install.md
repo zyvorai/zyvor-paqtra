@@ -1,6 +1,6 @@
 # Install, build, deploy and test
 
-Moved from the README.
+Moved from the README. New to Paqtra? Start with the [tutorial](tutorial.md).
 
 ## Quick start
 

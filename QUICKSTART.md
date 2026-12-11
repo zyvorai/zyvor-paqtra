@@ -2,6 +2,8 @@
 
 **Paqtra — trace every flow.** Get up and running in minutes.
 
+New to Paqtra? Follow the step-by-step [tutorial](docs/tutorial.md): install, sign in, and your first three answers.
+
 ## Install into a cluster (recommended)
 
 You need a Kubernetes cluster, a kube-context, and Cilium with Hubble Relay

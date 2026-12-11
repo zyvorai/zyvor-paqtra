@@ -39,6 +39,11 @@
   },
   "pages": [
     {
+      "src": "tutorial.md",
+      "dest": "getting-started/tutorial",
+      "position": 1
+    },
+    {
       "src": "install.md",
       "dest": "getting-started/install",
       "position": 2

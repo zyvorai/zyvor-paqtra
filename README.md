@@ -196,7 +196,7 @@ Report vulnerabilities through [SECURITY.md](SECURITY.md). Deeper reading: [docs
 |---|---|
 | See everything Paqtra does | [Capabilities and stack](docs/capabilities.md) · [Features](docs/features.md) · [Overview](docs/overview.md) |
 | Understand the architecture | [Architecture](docs/architecture.md) · [Web architecture](docs/web-architecture.md) |
-| Install, build and deploy | [Install guide](docs/install.md) · [QUICKSTART.md](QUICKSTART.md) · [Deploy options](docs/web-deployment.md) |
+| Install, build and deploy | [Tutorial: install and first steps](docs/tutorial.md) · [Install guide](docs/install.md) · [QUICKSTART.md](QUICKSTART.md) · [Deploy options](docs/web-deployment.md) |
 | Call the API | [REST API](docs/rest-api.md) · [OpenAPI](docs/openapi.yaml) · [API reference](docs/client/api-reference.html) |
 | Use the terminal UI | [TUI](docs/tui.md) |
 | Watch node and app metrics | [Metrics platform](docs/metrics.md) · [Metric alerts](docs/metric-alerts.md) · [Anomaly detection](docs/anomaly-detection.md) · [App collectors](docs/app-collectors.md) |
