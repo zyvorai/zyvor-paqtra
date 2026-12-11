@@ -225,5 +225,15 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      # The root, web-api/ and mcp/ each have their own Cargo.lock; audit all
+      # three and fail if any has a vulnerability (warnings do not fail).
       - name: Cargo audit
-        run: cargo install cargo-audit && cargo audit
+        run: |
+          cargo install cargo-audit
+          status=0
+          for lock in Cargo.lock web-api/Cargo.lock mcp/Cargo.lock; do
+            echo "::group::cargo audit $lock"
+            cargo audit -f "$lock" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
