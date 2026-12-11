@@ -5,6 +5,7 @@ use super::{labels, Chart, Collector, Emitter, Info};
 use crate::tsdb::Sample;
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{sync_channel, RecvTimeoutError, SyncSender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -33,6 +34,9 @@ struct Entry {
     work: Mutex<(Box<dyn Collector>, Emitter)>,
     running: AtomicBool,
     st: Mutex<(Status, u32)>,
+    /// Hands a tick to this collector's worker thread. `None` until
+    /// `start_workers` runs (unit tests tick without workers).
+    tx: Mutex<Option<SyncSender<i64>>>,
 }
 
 /// Runs collectors on their own cadence. A collector still running when its
@@ -69,6 +73,7 @@ impl Scheduler {
                     info,
                     work: Mutex::new((c, Emitter::new())),
                     running: AtomicBool::new(false),
+                    tx: Mutex::new(None),
                 })
             })
             .collect();
@@ -118,18 +123,61 @@ impl Scheduler {
                 e.st.lock().unwrap().0.skipped += 1;
                 continue;
             }
-            let e = e.clone();
-            let sink = self.sink.clone();
-            std::thread::spawn(move || {
-                run_entry(&e, now, &sink);
-                e.running.store(false, Ordering::Release);
-            });
+            let worker = e.tx.lock().unwrap().clone();
+            match worker {
+                Some(tx) => {
+                    if tx.try_send(now).is_err() {
+                        e.running.store(false, Ordering::Release);
+                        e.st.lock().unwrap().0.skipped += 1;
+                    }
+                }
+                None => {
+                    let e = e.clone();
+                    let sink = self.sink.clone();
+                    std::thread::spawn(move || {
+                        run_entry(&e, now, &sink);
+                        e.running.store(false, Ordering::Release);
+                    });
+                }
+            }
         }
         self.emit_self(now);
     }
 
+    /// Gives every collector one long-lived worker thread. Spawning a thread
+    /// per collector per second (about 15 a second) made glibc hand each its
+    /// own malloc arena; long-lived allocations pinned those arenas, freed
+    /// memory could not be returned, and the agent's resident memory grew
+    /// without bound while its live data stayed small.
+    fn start_workers(&self, stop: &Arc<AtomicBool>) {
+        for entry in &self.entries {
+            let (tx, rx) = sync_channel::<i64>(1);
+            *entry.tx.lock().unwrap() = Some(tx);
+            let (e, sink, stop) = (entry.clone(), self.sink.clone(), stop.clone());
+            let spawned = std::thread::Builder::new()
+                .name(format!("collect-{}", e.info.name))
+                .spawn(move || {
+                    while !stop.load(Ordering::Relaxed) {
+                        match rx.recv_timeout(Duration::from_secs(1)) {
+                            Ok(now) => {
+                                run_entry(&e, now, &sink);
+                                e.running.store(false, Ordering::Release);
+                            }
+                            Err(RecvTimeoutError::Timeout) => {}
+                            Err(RecvTimeoutError::Disconnected) => break,
+                        }
+                    }
+                });
+            if spawned.is_err() {
+                // No worker: this collector falls back to a thread per run.
+                *entry.tx.lock().unwrap() = None;
+            }
+        }
+    }
+
     /// Ticks at one-second boundaries on a background thread until `stop`.
     pub fn spawn(self: Arc<Self>, stop: Arc<AtomicBool>) -> std::thread::JoinHandle<()> {
+        self.start_workers(&stop);
         std::thread::Builder::new()
             .name("metrics-scheduler".into())
             .spawn(move || {
@@ -257,6 +305,76 @@ mod tests {
             e.gauge(&Chart::new("t.one", "t", "x", "One"), "v", 1.0);
             Ok(())
         }
+    }
+
+    /// Records which thread each run happened on.
+    struct Tid(Arc<Mutex<Vec<std::thread::ThreadId>>>);
+    impl Collector for Tid {
+        fn info(&self) -> Info {
+            Info::new("tid", "test", 1)
+        }
+        fn collect(&mut self, _now: i64, _e: &mut Emitter) -> Result<(), String> {
+            self.0.lock().unwrap().push(std::thread::current().id());
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_collector_runs_on_one_long_lived_thread() {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let s = Arc::new(Scheduler::new(
+            Arc::new(|_| {}),
+            vec![Box::new(Tid(seen.clone()))],
+        ));
+        let stop = Arc::new(AtomicBool::new(false));
+        s.start_workers(&stop);
+        let runs = 5usize;
+        for t in 0..runs {
+            s.tick(2000 + t as i64);
+            // Wait for the worker to finish this tick before the next one,
+            // so none is skipped as "still running".
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while seen.lock().unwrap().len() <= t && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        }
+        stop.store(true, Ordering::Relaxed);
+        let ids = seen.lock().unwrap().clone();
+        assert_eq!(ids.len(), runs, "every tick ran");
+        assert!(
+            ids.iter().all(|id| *id == ids[0]),
+            "all runs shared one worker thread"
+        );
+        assert_ne!(ids[0], std::thread::current().id());
+        assert_eq!(s.statuses()[0].skipped, 0);
+    }
+
+    #[test]
+    fn a_slow_collector_is_skipped_not_queued_on_its_worker() {
+        struct Slow;
+        impl Collector for Slow {
+            fn info(&self) -> Info {
+                Info::new("slow", "test", 1)
+            }
+            fn collect(&mut self, _now: i64, _e: &mut Emitter) -> Result<(), String> {
+                std::thread::sleep(Duration::from_millis(400));
+                Ok(())
+            }
+        }
+        let s = Arc::new(Scheduler::new(Arc::new(|_| {}), vec![Box::new(Slow)]));
+        let stop = Arc::new(AtomicBool::new(false));
+        s.start_workers(&stop);
+        for t in 0..5 {
+            s.tick(3000 + t);
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        stop.store(true, Ordering::Relaxed);
+        let st = &s.statuses()[0];
+        assert!(
+            st.skipped >= 3,
+            "later ticks were skipped, got {}",
+            st.skipped
+        );
     }
 
     #[test]
