@@ -38,7 +38,7 @@ const IPAM: React.FC = () => {
     <div className="netra-page">
       <div className="page-chrome flex items-center justify-between mb-6">
         <div>
-          <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/20"><Network className="w-5 h-5 text-white" /></div><h1 className="text-2xl font-bold text-white">IP Address Management</h1></div>
+          <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/20"><Network className="w-5 h-5 text-white" /></div><div role="presentation" className="text-2xl font-bold text-white">IP Address Management</div></div>
           <p className="text-sm text-slate-400 mt-1">IPAM pool usage and IP allocation tracking</p>
         </div>
         <div className="flex items-center gap-3">
