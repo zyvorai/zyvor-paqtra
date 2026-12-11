@@ -286,6 +286,7 @@ const PortList: React.FC<PortListProps> = ({ ports, onChange }) => (
         <input
           className={inputCls}
           placeholder="Port (e.g. 8080)"
+          aria-label={`Port ${i + 1}`}
           value={p.port}
           onChange={(e) => {
             const next = [...ports];
@@ -295,6 +296,7 @@ const PortList: React.FC<PortListProps> = ({ ports, onChange }) => (
         />
         <select
           className={`${inputCls} w-28 shrink-0`}
+          aria-label={`Protocol for port ${i + 1}`}
           value={p.protocol}
           onChange={(e) => {
             const next = [...ports];
@@ -457,7 +459,7 @@ const RuleBuilder: React.FC = () => {
             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-700 flex items-center justify-center shadow-lg shadow-purple-500/20">
               <Shield className="w-5 h-5 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-white">Visual Rule Builder</h1>
+            <div role="presentation" className="text-2xl font-bold text-white">Visual Rule Builder</div>
           </div>
           <p className="text-sm text-slate-400 mt-1">
             Build CiliumNetworkPolicies visually — no YAML knowledge required
