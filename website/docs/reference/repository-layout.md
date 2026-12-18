@@ -29,6 +29,7 @@ custom_edit_url: https://github.com/zyvorai/zyvor-paqtra/edit/main/docs/reposito
 | [docs/app-collectors.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/app-collectors.md) | Application collectors and pod annotations |
 | [web-api/paqtra-metrics/](https://github.com/zyvorai/zyvor-paqtra/tree/main/web-api/paqtra-metrics/) | Shared metrics crate (collectors, tsdb, anomaly, alerts, export, stream) |
 | [docs/auto-install.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/auto-install.md) | Auto-install |
+| [docs/operations.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/operations.md) | Data, upgrade, rollback and uninstall |
 | [docs/autopolicy-quickstart.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/autopolicy-quickstart.md) | AutoPolicy quick start |
 | [docs/client/](https://github.com/zyvorai/zyvor-paqtra/tree/main/docs/client/) | Client HTML (API ref, security whitepaper, …) |
 | [docs/social/](https://github.com/zyvorai/zyvor-paqtra/tree/main/docs/social/) | Social cards and how to rebuild them |
