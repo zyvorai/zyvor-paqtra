@@ -168,7 +168,7 @@ paqtra ui                 # open the console
 paqtra doctor
 ```
 
-Build from source, Docker, Helm, environment variables and testing: **[Install guide](docs/install.md)** · CLI reference: [docs/cli.md](docs/cli.md).
+Build from source, Docker, Helm, environment variables and testing: **[Install guide](docs/install.md)** · [Operate it](docs/operations.md) · CLI reference: [docs/cli.md](docs/cli.md).
 
 ---
 

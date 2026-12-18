@@ -23,6 +23,7 @@
 | [docs/app-collectors.md](app-collectors.md) | Application collectors and pod annotations |
 | [web-api/paqtra-metrics/](../web-api/paqtra-metrics/) | Shared metrics crate (collectors, tsdb, anomaly, alerts, export, stream) |
 | [docs/auto-install.md](auto-install.md) | Auto-install |
+| [docs/operations.md](operations.md) | Data, upgrade, rollback and uninstall |
 | [docs/autopolicy-quickstart.md](autopolicy-quickstart.md) | AutoPolicy quick start |
 | [docs/client/](client/) | Client HTML (API ref, security whitepaper, …) |
 | [docs/social/](social/) | Social cards and how to rebuild them |
