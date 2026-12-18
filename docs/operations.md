@@ -18,6 +18,7 @@ The directory is the PVC `<release>-api-data` (default 1Gi, `ReadWriteOnce`, set
 **Observed:** on a live install running 8 days, `flows.db` was **12.3 GB** while the volume was requested as 1Gi. The default K3s `local-path` storage class does not enforce the requested size, so nothing stopped the growth. Retention deletes old rows, but a SQLite file does not give space back to the filesystem after deletes, which is the likely reason; **that cause was not confirmed**. What to do:
 
 - Check it: `kubectl -n paqtra exec deploy/paqtra-api -- ls -la /data`.
+- If tiles say "Unavailable" or history queries time out, that is the same cause seen from the dashboard: see [Dashboard tiles say "Unavailable" and history queries time out](web-deployment.md#dashboard-tiles-say-unavailable-and-history-queries-time-out).
 - Use a storage class that enforces size, and size the PVC for the largest file you expect, not for 7 days of rows.
 - Lower `PAQTRA_FLOW_RETENTION_DAYS` if the file keeps growing. **Not tested:** whether that, or a SQLite `VACUUM`, shrinks an existing file.
 
