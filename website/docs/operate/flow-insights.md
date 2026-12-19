@@ -14,7 +14,7 @@ how to hand flows to an OpenTelemetry collector, what changed since a baseline, 
 All of them read the flow store, honour namespace scoping and rate limits like
 the other `/api/v1/flows` reads, and change nothing in the cluster. They do not
 read Hubble, touch Cilium, or feed policy apply. Research and rationale:
-[RESEARCH.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/RESEARCH.md).
+[RESEARCH.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/research/RESEARCH.md).
 
 A shared caveat: flows reach Paqtra by polling Hubble, so every ratio below is
 over the sampled flows, not every request. Each response says so.

@@ -21,13 +21,13 @@
 | [docs/metric-alerts.md](metric-alerts.md) | Metric alert rules, built-ins, silences |
 | [docs/anomaly-detection.md](anomaly-detection.md) | Per-dimension anomaly models and correlation |
 | [docs/app-collectors.md](app-collectors.md) | Application collectors and pod annotations |
-| [web-api/paqtra-metrics/](../web-api/paqtra-metrics/) | Shared metrics crate (collectors, tsdb, anomaly, alerts, export, stream) |
+| [web-api/paqtra-metrics/](../web-api/paqtra-metrics) | Shared metrics crate (collectors, tsdb, anomaly, alerts, export, stream) |
 | [docs/auto-install.md](auto-install.md) | Auto-install |
 | [docs/operations.md](operations.md) | Data, upgrade, rollback and uninstall |
 | [docs/autopolicy-quickstart.md](autopolicy-quickstart.md) | AutoPolicy quick start |
-| [docs/client/](client/) | Client HTML (API ref, security whitepaper, …) |
-| [docs/social/](social/) | Social cards and how to rebuild them |
-| [website/](../website/) | Docusaurus docs site (GitHub Pages) |
+| [docs/client/](client) | Client HTML (API ref, security whitepaper, …) |
+| [docs/social/](social) | Social cards and how to rebuild them |
+| [website/](../website) | Docusaurus docs site (GitHub Pages) |
 | [SECURITY.md](../SECURITY.md) | Vulnerability reporting |
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Community standards |
 | [CHANGELOG.md](../CHANGELOG.md) | Release notes |
