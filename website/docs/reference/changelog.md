@@ -28,7 +28,7 @@ The latest 20 entries. The full history is in [CHANGELOG.md](https://github.com/
 - **Drop spikes.** `GET /api/v1/flows/history/spikes`, `paqtra flows spikes`, MCP `paqtra_drop_spikes`: episodes where drops exceed the window's own median plus scaled MAD. Notifies only.
 - Handler-level HTTP tests (real route table, query parsing, namespace scoping) for every flow-history view, including the diff and fan-out routes that shipped without them.
 - MCP now 50 tools, still all read-only.
-- `docs/RESEARCH.md`: comparison with Hubble, Retina, Inspektor Gadget, Beyla, Coroot, Pixie, Kentik and OpenTelemetry conventions, with ranked ideas and rejected ones.
+- `docs/research/RESEARCH.md`: comparison with Hubble, Retina, Inspektor Gadget, Beyla, Coroot, Pixie, Kentik and OpenTelemetry conventions, with ranked ideas and rejected ones.
 
 - **Flow insights in the web UI.** Flow History gets an Insights panel (top talkers, drops by cause, drop spikes, changes since a baseline, policy audit, fan-out); the SLO page shows per-target burn rate with budget-exhaustion time; Service Map lists observed edges with drop ratios; Flow Exporter shows the Hubble `labelsContext` cardinality advisor and an OTLP download. Read-only; nothing is wired to policy apply.
 - **Overview "At a glance" tiles:** top talker, drops by cause with a sparkline, drop spikes and SLO burn. Each tile loads on its own and shows an idle state when its source is unavailable.

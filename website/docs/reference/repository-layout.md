@@ -27,13 +27,13 @@ custom_edit_url: https://github.com/zyvorai/zyvor-paqtra/edit/main/docs/reposito
 | [docs/metric-alerts.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/metric-alerts.md) | Metric alert rules, built-ins, silences |
 | [docs/anomaly-detection.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/anomaly-detection.md) | Per-dimension anomaly models and correlation |
 | [docs/app-collectors.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/app-collectors.md) | Application collectors and pod annotations |
-| [web-api/paqtra-metrics/](https://github.com/zyvorai/zyvor-paqtra/tree/main/web-api/paqtra-metrics/) | Shared metrics crate (collectors, tsdb, anomaly, alerts, export, stream) |
+| [web-api/paqtra-metrics/](https://github.com/zyvorai/zyvor-paqtra/tree/main/web-api/paqtra-metrics) | Shared metrics crate (collectors, tsdb, anomaly, alerts, export, stream) |
 | [docs/auto-install.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/auto-install.md) | Auto-install |
 | [docs/operations.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/operations.md) | Data, upgrade, rollback and uninstall |
 | [docs/autopolicy-quickstart.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/autopolicy-quickstart.md) | AutoPolicy quick start |
-| [docs/client/](https://github.com/zyvorai/zyvor-paqtra/tree/main/docs/client/) | Client HTML (API ref, security whitepaper, …) |
-| [docs/social/](https://github.com/zyvorai/zyvor-paqtra/tree/main/docs/social/) | Social cards and how to rebuild them |
-| [website/](https://github.com/zyvorai/zyvor-paqtra/tree/main/website/) | Docusaurus docs site (GitHub Pages) |
+| [docs/client/](https://github.com/zyvorai/zyvor-paqtra/tree/main/docs/client) | Client HTML (API ref, security whitepaper, …) |
+| [docs/social/](https://github.com/zyvorai/zyvor-paqtra/tree/main/docs/social) | Social cards and how to rebuild them |
+| [website/](https://github.com/zyvorai/zyvor-paqtra/tree/main/website) | Docusaurus docs site (GitHub Pages) |
 | [SECURITY.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/SECURITY.md) | Vulnerability reporting |
 | [CODE_OF_CONDUCT.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/CODE_OF_CONDUCT.md) | Community standards |
 | [CHANGELOG.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/CHANGELOG.md) | Release notes |
