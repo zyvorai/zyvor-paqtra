@@ -36,6 +36,10 @@ use crate::services::prometheus::PrometheusService;
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // Install the default rustls CryptoProvider (required before any TLS operations)
+    // rustls 0.23.49 deprecates the ring provider helper (no post-quantum key
+    // exchange). Changing provider changes the TLS crypto for every deployment,
+    // so keep the existing provider until that is a deliberate decision.
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
 
     // Initialize tracing
@@ -852,6 +856,9 @@ async fn main() -> anyhow::Result<()> {
                 .collect();
             let key = rustls_pemfile::private_key(&mut BufReader::new(&key_data[..]))?
                 .ok_or_else(|| anyhow::anyhow!("No private key found in {}", key_path))?;
+            // Deprecated in rustls 0.23.49 in favour of `builder_with_provider()`;
+            // it still uses the provider installed at start-up. Kept as is on purpose.
+            #[allow(deprecated)]
             let mut server_config = rustls::ServerConfig::builder()
                 .with_no_client_auth()
                 .with_single_cert(certs, key)?;
