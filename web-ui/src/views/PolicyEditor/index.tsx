@@ -191,7 +191,7 @@ const PolicyEditor: React.FC = () => {
                 ['toCIDR', 'Match external IP ranges'],
                 ['toFQDNs', 'Match by DNS name (L7)'],
                 ['fromCIDR', 'Match source IP ranges'],
-                ['toServices', 'Match K8s services by name'],
+                ['toServices', 'Match K8s services by name (1.20+: with ports, denies if the Service is missing)'],
                 ['toGroups', 'Match cloud provider groups (AWS, etc.)'],
               ].map(([key, desc]) => (
                 <div key={key}>

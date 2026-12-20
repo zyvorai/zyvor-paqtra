@@ -17,13 +17,19 @@ const STATUS_BADGE: Record<string, string> = { connected: 'bg-green-500/15 text-
 const ClusterMesh: React.FC = () => {
   usePageTitle('Cluster Mesh');
   const [peers, setPeers] = useState<MeshPeer[]>([]);
+  // The API answers with a placeholder row ({ message }) when ClusterMesh is not installed.
+  const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success] = useState<string | null>(null);
   const [autoRefreshOn, setAutoRefreshOn] = useState(true);
 
   const fetchData = useCallback(async () => {
     setError(null);
-    try { setPeers((await fetchMeshPeers()).data.peers ?? []); }
+    try {
+      const rows = ((await fetchMeshPeers()).data.peers ?? []) as (MeshPeer & { message?: string })[];
+      setPeers(rows.filter((r) => r.name));
+      setNote(rows.find((r) => !r.name && r.message)?.message ?? null);
+    }
     catch (err) { setError(isAxiosError(err) ? err.response?.data?.message ?? err.message : 'Failed'); }
   }, []);
 
@@ -62,7 +68,7 @@ const ClusterMesh: React.FC = () => {
       {loading && peers.length === 0 && <Loader2 className="w-6 h-6 animate-spin text-blue-400 mx-auto my-8" />}
 
       {!loading && peers.length === 0 && !error && (
-        <div className="text-center py-12 text-slate-400">No cluster mesh peers found.</div>
+        <div className="text-center py-12 text-slate-400">{note ?? 'No cluster mesh peers found.'}</div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

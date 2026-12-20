@@ -89,6 +89,11 @@
       "position": 4
     },
     {
+      "src": "cilium-versions.md",
+      "dest": "core-concepts/cilium-versions",
+      "position": 5
+    },
+    {
       "src": "investigate.md",
       "dest": "investigate/path-investigation",
       "position": 1

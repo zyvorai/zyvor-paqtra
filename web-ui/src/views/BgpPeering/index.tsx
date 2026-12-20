@@ -58,6 +58,14 @@ const BgpPeering: React.FC = () => {
       />
 
 
+      {peers.some((p) => p.source?.includes('legacy')) && (
+        <div className="mb-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm">
+          This cluster has no CiliumBGPNodeConfig, so these rows come from the legacy CiliumBGPPeeringPolicy:
+          configured neighbors only, with no session state. Cilium 1.20 removed that resource; move to
+          CiliumBGPClusterConfig to see live state here.
+        </div>
+      )}
+
       {loading && peers.length === 0 && <Loader2 className="w-6 h-6 animate-spin text-blue-400 mx-auto my-8" />}
 
       {!loading && peers.length === 0 && !error && (
@@ -80,7 +88,9 @@ const BgpPeering: React.FC = () => {
               <div><span className="text-slate-400">Uptime: </span><span className="text-white">{p.uptime}</span></div>
               <div><span className="text-slate-400">Rx Prefixes: </span><span className="text-white">{p.prefixes_received}</span></div>
               <div><span className="text-slate-400">Tx Prefixes: </span><span className="text-white">{p.prefixes_advertised}</span></div>
-              <div><span className="text-slate-400">Messages: </span><span className="text-white">{(p.messages_received ?? 0).toLocaleString()} / {(p.messages_sent ?? 0).toLocaleString()}</span></div>
+              {p.messages_received != null && p.messages_sent != null && (
+                <div><span className="text-slate-400">Messages: </span><span className="text-white">{p.messages_received.toLocaleString()} / {p.messages_sent.toLocaleString()}</span></div>
+              )}
             </div>
           </div>
         ))}

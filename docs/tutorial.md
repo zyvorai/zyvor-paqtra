@@ -12,7 +12,7 @@ You need:
 |-------|--------------|
 | A Kubernetes cluster (1.25 or newer) | `kubectl get nodes` lists your nodes |
 | `kubectl` pointed at that cluster | `kubectl config current-context` prints the right cluster |
-| Cilium with Hubble Relay (Cilium 1.14 or newer) | `kubectl -n kube-system get pods -l k8s-app=hubble-relay` shows a Running pod |
+| Cilium with Hubble Relay (Cilium 1.17 or newer) | `kubectl -n kube-system get pods -l k8s-app=hubble-relay` shows a Running pod |
 
 No Cilium yet? Step 2 can install it for you. Do not have a cluster? A local one (kind, k3d, minikube) is fine for trying Paqtra out, as long as it runs Cilium.
 

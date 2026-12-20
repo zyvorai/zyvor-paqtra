@@ -830,7 +830,7 @@ All policy modifications logged:
 
 ### Kubernetes & Networking
 - **kube-rs**: Kubernetes client
-- **Cilium 1.14+**: Network dataplane
+- **Cilium 1.17+**: Network dataplane
 - **Hubble**: Observability API
 - **gRPC**: Hubble communication
 

@@ -3,6 +3,7 @@
 
 pub mod alerting;
 pub mod audit;
+pub mod bgp;
 pub mod burn_rate;
 pub mod cache;
 pub mod cardinality;
