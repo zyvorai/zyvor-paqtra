@@ -25,7 +25,7 @@ use super::helm::parse_version;
 pub const MIN_K8S_MINOR: u32 = 25;
 pub const RECOMMENDED_K8S_MINOR: u32 = 28;
 /// Cilium versions (major, minor), as documented in the README.
-pub const MIN_CILIUM: (u32, u32) = (1, 14);
+pub const MIN_CILIUM: (u32, u32) = (1, 17);
 pub const RECOMMENDED_CILIUM: (u32, u32) = (1, 19);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -526,6 +526,10 @@ mod tests {
         );
         assert_eq!(
             eval_cilium(Some(&cilium("quay.io/cilium/cilium:v1.16.0", 3, 3))).level,
+            Level::Fail
+        );
+        assert_eq!(
+            eval_cilium(Some(&cilium("quay.io/cilium/cilium:v1.17.0", 3, 3))).level,
             Level::Warn
         );
         assert_eq!(

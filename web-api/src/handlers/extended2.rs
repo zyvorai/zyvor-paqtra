@@ -1090,27 +1090,30 @@ pub async fn list_bgp_peers(
 ) -> Json<serde_json::Value> {
     track_request(&state, |_| {}).await;
 
-    // Query CiliumBGPPeeringPolicy resources
-    let data = state
+    // Live session state comes from CiliumBGPNodeConfig.status. Clusters on an
+    // older Cilium without it fall back to the (configuration-only) policies.
+    let nodes = state
         .k8s
-        .kubectl_json(&["get", "ciliumbgppeeringpolicies", "-o", "json"])
+        .kubectl_json(&["get", "ciliumbgpnodeconfigs", "-o", "json"])
         .await;
-
-    let items: Vec<serde_json::Value> = data
+    let node_items = nodes
         .get("items")
         .and_then(|v| v.as_array())
-        .map(|arr| {
-            arr.iter().map(|item| {
-                let meta = item.get("metadata").unwrap_or(item);
-                let spec = item.get("spec").unwrap_or(item);
-                serde_json::json!({
-                    "name": meta.get("name").and_then(|v| v.as_str()).unwrap_or(""),
-                    "spec": spec,
-                    "created_at": meta.get("creationTimestamp").and_then(|v| v.as_str()).unwrap_or(""),
-                })
-            }).collect()
-        })
+        .cloned()
         .unwrap_or_default();
+    let mut items = crate::services::bgp::peers_from_node_configs(&node_items, chrono::Utc::now());
+    if items.is_empty() {
+        let legacy = state
+            .k8s
+            .kubectl_json(&["get", "ciliumbgppeeringpolicies", "-o", "json"])
+            .await;
+        let legacy_items = legacy
+            .get("items")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default();
+        items = crate::services::bgp::peers_from_legacy_policies(&legacy_items);
+    }
 
     Json(paginate_json(items, &params, "peers"))
 }

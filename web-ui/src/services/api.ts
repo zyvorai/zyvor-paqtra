@@ -866,6 +866,10 @@ export interface MeshPeer {
 
 export interface BgpPeer {
   name: string;
+  /** Node the session runs on (empty for legacy policy rows). */
+  node?: string;
+  /** Which Cilium resource this row came from. */
+  source?: string;
   peer_address: string;
   peer_asn: number;
   local_asn: number;
@@ -1292,6 +1296,8 @@ export interface CiliumFeature {
   config_key?: string;
   /** Paqtra page that shows this feature. */
   view?: string;
+  /** Present when Cilium has deprecated this feature: what to use instead. */
+  deprecated?: string;
 }
 export interface HubbleNodeInfo {
   cluster: string;

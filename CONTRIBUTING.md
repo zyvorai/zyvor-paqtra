@@ -29,4 +29,4 @@ paqtra/
 
 - Rust 1.75+
 - Node.js 24 (what CI and the web-ui image use)
-- Kubernetes cluster with Cilium 1.14+ (for end-to-end work)
+- Kubernetes cluster with Cilium 1.17+ (for end-to-end work)

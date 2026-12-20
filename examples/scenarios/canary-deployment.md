@@ -4,7 +4,7 @@
 Deploy new version of `frontend-app` (v2.1) using progressive traffic shifting with automated health checks.
 
 ## Prerequisites
-- Cilium 1.14+ installed
+- Cilium 1.17+ installed
 - L7 policy enforcement enabled
 - Two deployments ready: `frontend-v2.0` (stable) and `frontend-v2.1` (canary)
 

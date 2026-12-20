@@ -10,6 +10,7 @@
 | [docs/web-architecture.md](web-architecture.md) | API + UI architecture |
 | [docs/web-deployment.md](web-deployment.md) | Deploy options |
 | [docs/cilium-brotherhood.md](cilium-brotherhood.md) | Cilium / Netra boundaries |
+| [docs/cilium-versions.md](cilium-versions.md) | Supported Cilium versions and 1.20 changes |
 | [docs/investigate.md](investigate.md) | Path investigation + policy preview |
 | [docs/autopolicy.md](autopolicy.md) | AutoPolicy guide |
 | [docs/simulator.md](simulator.md) | Policy simulator |

@@ -170,7 +170,7 @@ The test suite covers core logic, parsers, engine state machines, cross-module i
 | Component | Minimum |
 |-----------|---------|
 | Kubernetes | 1.25+ |
-| Cilium | 1.14+ |
+| Cilium | 1.17+ |
 | Rust (build) | 1.75+ |
 
 ## Installation

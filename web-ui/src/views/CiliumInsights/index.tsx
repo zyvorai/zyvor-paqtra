@@ -65,7 +65,15 @@ const FeaturesTab: React.FC = () => {
               <div key={f.key} className="rounded-xl border border-slate-700/50 bg-slate-800/50 p-3 flex items-center gap-3">
                 <span className={`px-2 py-0.5 rounded-full text-xs border ${STATE_CLS[f.state]}`}>{f.state}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm text-white">{f.title}</div>
+                  <div className="text-sm text-white">
+                    {f.title}
+                    {f.deprecated && (
+                      <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide border border-amber-500/40 bg-amber-500/10 text-amber-300">
+                        deprecated
+                      </span>
+                    )}
+                  </div>
+                  {f.deprecated && <div className="text-xs text-amber-300/90">{f.deprecated}</div>}
                   {f.value && <div className="text-xs text-slate-400 font-mono truncate" title={f.value}>{f.value}</div>}
                 </div>
                 {f.view && f.state !== 'unknown' && <Link className="text-xs text-blue-400 hover:underline" to={f.view}>Open</Link>}

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Cilium 1.17 is now the minimum** (was 1.14). `paqtra preflight` fails on older agents, and the README, install guide and tutorial say so. Cilium 1.14 to 1.16 are out of upstream support.
+- **BGP page shows real session state.** It read `CiliumBGPPeeringPolicy`, which holds configuration only and no longer exists in Cilium 1.20, and returned policy objects the page could not render. It now reads `CiliumBGPNodeConfig.status` (state, uptime, prefixes received and advertised per peer) and falls back to the legacy policies, labelled configuration-only, on clusters that have no node configs.
+
+### Added
+
+- **Cilium 1.20 features page entries:** ztunnel transparent encryption, datapath mode (`veth`, `netkit`, `auto`), Hubble policy correlation and the config drift checker, read from `cilium-config` like the others (a missing key stays `unknown`).
+- **Deprecation badge** on the features page. Mutual authentication (SPIFFE) is marked deprecated in Cilium 1.20, with ztunnel as the replacement.
+- **Rule Builder and Policy Editor:** a note that, from Cilium 1.20, a Service rule combined with ports denies traffic when the Service is missing or has no backends.
+
 ## [2.3.0] - 2026-12-10
 
 ### Added

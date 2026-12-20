@@ -284,7 +284,7 @@ const PortList: React.FC<PortListProps> = ({ ports, onChange }) => (
     {ports.map((p, i) => (
       <div key={i} className="flex items-center gap-2">
         <input
-          className={inputCls}
+          className={`${inputCls} min-w-0 flex-1`}
           placeholder="Port (e.g. 8080)"
           aria-label={`Port ${i + 1}`}
           value={p.port}
@@ -792,6 +792,7 @@ const RuleBuilder: React.FC = () => {
                     </div>
                   )}
                   {rule.destType === 'Service' && (
+                    <>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="text-xs font-medium text-slate-400 mb-1.5 block">
@@ -820,6 +821,12 @@ const RuleBuilder: React.FC = () => {
                         />
                       </div>
                     </div>
+                    <p className="text-xs text-amber-300/90 mt-2">
+                      Cilium 1.20 and later: a Service rule combined with ports denies the traffic
+                      if the Service does not exist or has no backends. Earlier versions allowed any
+                      destination on those ports.
+                    </p>
+                    </>
                   )}
                   {rule.destType === 'Any' && (
                     <p className="text-xs text-slate-500 italic">

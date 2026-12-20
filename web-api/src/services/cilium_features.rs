@@ -39,6 +39,9 @@ pub struct Feature {
     /// Paqtra page that shows this feature, if there is one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub view: Option<&'static str>,
+    /// Set when Cilium has deprecated this feature: what to use instead.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deprecated: Option<&'static str>,
 }
 
 struct Def {
@@ -50,6 +53,7 @@ struct Def {
     /// On/off switch (`true`) or a setting with a value (`false`).
     switch: bool,
     view: Option<&'static str>,
+    deprecated: Option<&'static str>,
 }
 
 const DEFS: &[Def] = &[
@@ -60,6 +64,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-hubble"],
         switch: true,
         view: Some("/flows"),
+        deprecated: None,
     },
     Def {
         key: "hubble-metrics",
@@ -68,6 +73,7 @@ const DEFS: &[Def] = &[
         config_keys: &["hubble-metrics"],
         switch: false,
         view: Some("/cilium-insights"),
+        deprecated: None,
     },
     Def {
         key: "l7-proxy",
@@ -76,6 +82,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-l7-proxy"],
         switch: true,
         view: Some("/dns"),
+        deprecated: None,
     },
     Def {
         key: "monitor-aggregation",
@@ -84,6 +91,7 @@ const DEFS: &[Def] = &[
         config_keys: &["monitor-aggregation"],
         switch: false,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "policy-enforcement",
@@ -92,6 +100,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-policy"],
         switch: false,
         view: Some("/policy-rules"),
+        deprecated: None,
     },
     Def {
         key: "policy-audit-mode",
@@ -100,6 +109,7 @@ const DEFS: &[Def] = &[
         config_keys: &["policy-audit-mode"],
         switch: true,
         view: Some("/flows"),
+        deprecated: None,
     },
     Def {
         key: "host-firewall",
@@ -108,6 +118,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-host-firewall"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "mutual-auth",
@@ -116,6 +127,9 @@ const DEFS: &[Def] = &[
         config_keys: &["mesh-auth-enabled"],
         switch: true,
         view: None,
+        deprecated: Some(
+            "Deprecated in Cilium 1.20 (beta, to be removed). Use ztunnel transparent encryption.",
+        ),
     },
     Def {
         key: "wireguard",
@@ -124,6 +138,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-wireguard"],
         switch: true,
         view: Some("/wireguard"),
+        deprecated: None,
     },
     Def {
         key: "ipsec",
@@ -132,6 +147,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-ipsec"],
         switch: true,
         view: Some("/encryption"),
+        deprecated: None,
     },
     Def {
         key: "kube-proxy-replacement",
@@ -140,6 +156,7 @@ const DEFS: &[Def] = &[
         config_keys: &["kube-proxy-replacement"],
         switch: false,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "routing-mode",
@@ -148,6 +165,7 @@ const DEFS: &[Def] = &[
         config_keys: &["routing-mode", "tunnel"],
         switch: false,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "tunnel-protocol",
@@ -156,6 +174,7 @@ const DEFS: &[Def] = &[
         config_keys: &["tunnel-protocol"],
         switch: false,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "bandwidth-manager",
@@ -164,6 +183,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-bandwidth-manager"],
         switch: true,
         view: Some("/bandwidth"),
+        deprecated: None,
     },
     Def {
         key: "bbr",
@@ -172,6 +192,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-bbr"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "xdp-prefilter",
@@ -180,6 +201,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-xdp-prefilter"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "lb-algorithm",
@@ -188,6 +210,7 @@ const DEFS: &[Def] = &[
         config_keys: &["bpf-lb-algorithm"],
         switch: false,
         view: Some("/lb-map"),
+        deprecated: None,
     },
     Def {
         key: "ipam",
@@ -196,6 +219,7 @@ const DEFS: &[Def] = &[
         config_keys: &["ipam"],
         switch: false,
         view: Some("/ipam"),
+        deprecated: None,
     },
     Def {
         key: "ipv4",
@@ -204,6 +228,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-ipv4"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "ipv6",
@@ -212,6 +237,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-ipv6"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "egress-gateway",
@@ -220,6 +246,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-egress-gateway", "enable-ipv4-egress-gateway"],
         switch: true,
         view: Some("/egress"),
+        deprecated: None,
     },
     Def {
         key: "bgp",
@@ -228,6 +255,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-bgp-control-plane"],
         switch: true,
         view: Some("/bgp"),
+        deprecated: None,
     },
     Def {
         key: "l2-announcements",
@@ -236,6 +264,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-l2-announcements"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "local-redirect-policy",
@@ -244,6 +273,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-local-redirect-policy"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "gateway-api",
@@ -252,6 +282,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-gateway-api"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "ingress-controller",
@@ -260,6 +291,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-ingress-controller"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "envoy-config",
@@ -268,6 +300,7 @@ const DEFS: &[Def] = &[
         config_keys: &["enable-envoy-config"],
         switch: true,
         view: None,
+        deprecated: None,
     },
     Def {
         key: "clustermesh",
@@ -276,6 +309,7 @@ const DEFS: &[Def] = &[
         config_keys: &["cluster-name"],
         switch: false,
         view: Some("/clustermesh"),
+        deprecated: None,
     },
     Def {
         key: "policy-map-max",
@@ -284,6 +318,7 @@ const DEFS: &[Def] = &[
         config_keys: &["bpf-policy-map-max"],
         switch: false,
         view: Some("/policy-map"),
+        deprecated: None,
     },
     Def {
         key: "ct-tcp-max",
@@ -292,6 +327,7 @@ const DEFS: &[Def] = &[
         config_keys: &["bpf-ct-global-tcp-max"],
         switch: false,
         view: Some("/conntrack"),
+        deprecated: None,
     },
     Def {
         key: "lb-map-max",
@@ -300,6 +336,44 @@ const DEFS: &[Def] = &[
         config_keys: &["bpf-lb-map-max"],
         switch: false,
         view: Some("/lb-map"),
+        deprecated: None,
+    },
+    // ---- Cilium 1.20 -------------------------------------------------
+    Def {
+        key: "ztunnel",
+        title: "Ztunnel transparent encryption",
+        category: "Encryption",
+        config_keys: &["enable-ztunnel"],
+        switch: true,
+        view: None,
+        deprecated: None,
+    },
+    Def {
+        key: "datapath-mode",
+        title: "Datapath mode (veth, netkit, auto)",
+        category: "Networking",
+        config_keys: &["datapath-mode"],
+        switch: false,
+        view: None,
+        deprecated: None,
+    },
+    Def {
+        key: "policy-correlation",
+        title: "Hubble policy correlation (which policy allowed or denied a flow)",
+        category: "Observability",
+        config_keys: &["hubble-network-policy-correlation-enabled"],
+        switch: true,
+        view: None,
+        deprecated: None,
+    },
+    Def {
+        key: "config-drift",
+        title: "Config drift checker",
+        category: "Operations",
+        config_keys: &["enable-drift-checker"],
+        switch: true,
+        view: None,
+        deprecated: None,
     },
 ];
 
@@ -339,6 +413,7 @@ pub fn features_from_config(data: &BTreeMap<String, String>) -> Vec<Feature> {
                 value,
                 config_key,
                 view: d.view,
+                deprecated: d.deprecated,
             }
         })
         .collect()
@@ -396,6 +471,21 @@ mod tests {
             get(&fs, "hubble-metrics").value.as_deref(),
             Some("dns drop tcp")
         );
+    }
+
+    #[test]
+    fn mutual_auth_is_flagged_deprecated_and_ztunnel_is_listed() {
+        let fs = features_from_config(&cfg(&[
+            ("mesh-auth-enabled", "true"),
+            ("enable-ztunnel", "false"),
+            ("datapath-mode", "netkit"),
+        ]));
+        let m = get(&fs, "mutual-auth");
+        assert_eq!(m.state, FeatureState::Enabled);
+        assert!(m.deprecated.unwrap().contains("ztunnel"));
+        assert_eq!(get(&fs, "ztunnel").state, FeatureState::Disabled);
+        assert!(get(&fs, "ztunnel").deprecated.is_none());
+        assert_eq!(get(&fs, "datapath-mode").value.as_deref(), Some("netkit"));
     }
 
     #[test]

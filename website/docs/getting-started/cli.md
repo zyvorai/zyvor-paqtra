@@ -54,7 +54,7 @@ paqtra ui                      # port-forward the console and open it
 | Check | Fails when | Warns when |
 |-------|-----------|-----------|
 | Kubernetes | older than 1.25 | older than 1.28 |
-| Cilium | not running, or older than 1.14 | older than 1.19, or agents not ready |
+| Cilium | not running, or older than 1.17 | older than 1.19, or agents not ready |
 | Hubble | disabled in `cilium-config` | no `enable-hubble` key |
 | Hubble Relay | missing or not ready | |
 | RBAC | cannot create ClusterRoles / bindings / CiliumNetworkPolicies | |

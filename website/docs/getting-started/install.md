@@ -107,5 +107,5 @@ CI also exercises the chart, CLI and remote smoke scripts under `scripts/ci-*.sh
 | Rust | 1.75 | latest stable |
 | Node.js | 18 | 22+ |
 | Kubernetes | 1.25 | 1.28+ |
-| Cilium | 1.14 | 1.19+ |
+| Cilium | 1.17 | 1.19+ |
 | Redis | 6.0 | 7.0+ |
