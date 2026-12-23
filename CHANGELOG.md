@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **API liveness probe uses `/ready`.** `/health` reads the flow database, so on a saturated disk it could exceed the probe timeout and Kubernetes would restart the API repeatedly.
+
 ### Changed
 
 - **Cilium 1.17 is now the minimum** (was 1.14). `paqtra preflight` fails on older agents, and the README, install guide and tutorial say so. Cilium 1.14 to 1.16 are out of upstream support.

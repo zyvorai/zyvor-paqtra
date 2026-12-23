@@ -41,7 +41,9 @@ api:
     rustLog: "info"
   probes:
     liveness:
-      path: /health
+      # /ready reads only in-memory state. /health also reads the flow database,
+      # which can outlast the probe timeout on a busy disk and get the API killed.
+      path: /ready
       initialDelaySeconds: 15
       periodSeconds: 20
       timeoutSeconds: 15
