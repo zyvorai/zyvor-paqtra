@@ -28,8 +28,6 @@ You do not need to build anything from source for this tutorial.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/zyvorai/paqtra/main/install.sh | sh
-# or, on macOS and Linux with Homebrew:
-brew install zyvorai/tap/paqtra
 ```
 
 Check it worked:

@@ -282,7 +282,7 @@ export function Receipts(): ReactNode {
   const items: [string, string][] = [
     ['Tested on every push', 'Rust format, clippy and tests, the web API and UI builds, and the chart, CLI and install-script smoke scripts.'],
     ['Read-only where it matters', 'No payload, argv or Secret collection. Paqtra never modifies Cilium maps or programs, and the process collector reads comm only.'],
-    ['Signed and listed', 'Release binaries ship with sha256sums, a cosign keyless signature, an SBOM and a Homebrew formula, and the MCP server is in the official MCP Registry.'],
+    ['Signed and listed', 'Release binaries ship with sha256sums, a cosign keyless signature, an SBOM, and the MCP server is in the official MCP Registry.'],
   ];
   return (
     <Section
@@ -353,7 +353,6 @@ export function Quickstart(): ReactNode {
       <Reveal>
         <div className={s.agents}>
           <Code>{`curl -fsSL https://raw.githubusercontent.com/zyvorai/zyvor-paqtra/main/install.sh | sh
-# or: brew install zyvorai/tap/paqtra
 
 paqtra install
 paqtra status --wait

@@ -208,7 +208,7 @@
   <div class="category">
     <div class="category-title"><span class="cat-icon cat-feature"></span> Features</div>
     <ul>
-      <li><strong>Installer CLI</strong> &mdash; <code>curl | sh</code> or <code>brew install</code>, then <code>paqtra install</code>. The Helm chart is built in (CLI vX installs chart vX); <code>--with-cilium</code> sets up Cilium, Hubble and Relay first</li>
+      <li><strong>Installer CLI</strong> &mdash; <code>curl | sh</code>, then <code>paqtra install</code>. The Helm chart is built in (CLI vX installs chart vX); <code>--with-cilium</code> sets up Cilium, Hubble and Relay first</li>
       <li><strong>Operate from one binary</strong> &mdash; <code>status --wait</code> (exit 1 when unhealthy), <code>doctor</code>, <code>connectivity test</code>, <code>sysdump</code> (redacted; never reads Secrets), <code>upgrade</code>, <code>config</code>, <code>hubble</code>, <code>ui</code>, <code>uninstall --purge</code></li>
       <li><strong>Verified releases</strong> &mdash; static Linux and macOS binaries, <code>sha256sums.txt</code>, cosign signature, SBOM, chart on OCI, multi-arch images including the agent image</li>
       <li><strong>Rule-level policy editing</strong> &mdash; add, edit and delete single CiliumNetworkPolicy rules with dry run and concurrency checks; alert rule CRUD</li>
