@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Uninstalling no longer deletes namespaces Paqtra did not create.** `scripts/deploy.sh k8s-delete` deleted its whole namespace, `cilium-system` by default; it now removes only the objects it installed. `scripts/deploy-remote.sh --uninstall` and `paqtra uninstall --purge` delete the namespace only if they created it and nothing else is in it. A namespace created by an earlier version is not marked, so it is now kept; delete it yourself if you want it gone.
+- `paqtra connectivity test` refuses, and does not delete, a `paqtra-connectivity-test` namespace it did not create.
+
+### Security
+
+- Documentation site: `websocket-driver` 0.8.3.
+
 ## [2.3.1] - 2026-12-25
 
 ### Upgrade notes

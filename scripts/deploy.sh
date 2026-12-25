@@ -145,9 +145,26 @@ cmd_k8s() {
 
 # ─── Kubernetes Delete ──────────────────────────────────────────────────
 cmd_k8s_delete() {
-    bold "Removing from Kubernetes (namespace: ${K8S_NS})..."
-    kubectl delete namespace "${K8S_NS}" --ignore-not-found
-    green "  Namespace ${K8S_NS} deleted"
+    bold "Removing Paqtra from Kubernetes (namespace: ${K8S_NS})..."
+    # Only what cmd_k8s creates, by name. The namespace stays: it defaults to
+    # cilium-system, which Cilium and other workloads share.
+    kubectl -n "${K8S_NS}" delete --ignore-not-found \
+        deployment/paqtra-api deployment/paqtra-ui \
+        service/paqtra-api service/paqtra-ui \
+        ingress.networking.k8s.io/paqtra \
+        configmap/paqtra-config \
+        serviceaccount/paqtra-api \
+        secret/paqtra-secrets
+    # The RBAC objects are cluster-wide: leave them if they serve an install in
+    # another namespace.
+    local bound
+    bound=$(kubectl get clusterrolebinding paqtra-api -o 'jsonpath={.subjects[0].namespace}' 2>/dev/null || true)
+    if [ -z "${bound}" ] || [ "${bound}" = "${K8S_NS}" ]; then
+        kubectl delete --ignore-not-found clusterrolebinding/paqtra-api clusterrole/paqtra-api
+    else
+        blue "  Kept ClusterRole paqtra-api: it is bound to the install in ${bound}"
+    fi
+    green "  Paqtra removed; namespace ${K8S_NS} kept"
 }
 
 # ─── Status ─────────────────────────────────────────────────────────────
@@ -203,7 +220,7 @@ case "${1:-help}" in
         echo "  up          Start with docker compose (local dev)"
         echo "  down        Stop docker compose"
         echo "  k8s         Deploy to Kubernetes cluster"
-        echo "  k8s-delete  Remove from Kubernetes"
+        echo "  k8s-delete  Remove Paqtra from Kubernetes (keeps the namespace)"
         echo "  all         Build + push + deploy to K8s"
         echo "  status      Show deployment status"
         echo ""

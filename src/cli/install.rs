@@ -5,11 +5,20 @@
 //! `cilium install | upgrade | uninstall`.
 
 use anyhow::{bail, Context, Result};
-use k8s_openapi::api::core::v1::{PersistentVolumeClaim, Pod};
-use kube::api::{DeleteParams, ListParams};
-use kube::Api;
+use k8s_openapi::api::apps::v1::{DaemonSet, Deployment, StatefulSet};
+use k8s_openapi::api::batch::v1::{CronJob, Job};
+use k8s_openapi::api::core::v1::{
+    ConfigMap, Namespace, PersistentVolumeClaim, Pod, Secret, Service,
+};
+use k8s_openapi::apimachinery::pkg::apis::meta::v1::ObjectMeta;
+use k8s_openapi::NamespaceResourceScope;
+use kube::api::{DeleteParams, ListParams, PostParams};
+use kube::{Api, Client, Resource};
 use owo_colors::OwoColorize;
 use regex::Regex;
+use serde::de::DeserializeOwned;
+use std::collections::BTreeMap;
+use std::fmt::Debug;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -24,6 +33,9 @@ use super::registry;
 const DEFAULT_CILIUM_NAMESPACE: &str = "kube-system";
 /// Namespaces `--purge` will never delete.
 const PROTECTED_NAMESPACES: &[&str] = &["kube-system", "kube-public", "kube-node-lease", "default"];
+/// Set on a namespace `paqtra install` created; `--purge` deletes no other.
+const CREATED_BY_LABEL: &str = "paqtra.io/created-by";
+const CREATED_BY_CLI: &str = "paqtra-cli";
 
 #[derive(Debug, Clone)]
 pub struct InstallOpts {
@@ -290,6 +302,9 @@ async fn run_release(g: &Global, o: InstallOpts, mode: Mode) -> Result<()> {
     }
 
     let args = build_helm_args(mode, g, &chart.path, &o, helm.caps())?;
+    if mode == Mode::Install && !o.dry_run {
+        create_labelled_namespace(g).await;
+    }
     let stdout = helm
         .run_ok(
             &args,
@@ -351,7 +366,7 @@ async fn install_cilium_if_missing(g: &Global, helm: &helm::Helm, o: &InstallOpt
 #[derive(Debug, Clone, Default)]
 pub struct UninstallOpts {
     pub wait: bool,
-    /// Also delete the release's PVCs and, if nothing else lives there, the namespace
+    /// Also delete the release's PVCs and, if install created it and nothing else lives there, the namespace
     pub purge: bool,
     pub yes: bool,
 }
@@ -448,24 +463,97 @@ async fn purge(g: &Global) -> Result<()> {
         }
     }
 
-    // The namespace goes only if nothing else is running in it.
-    let pods: Api<Pod> = Api::namespaced(client.clone(), &g.namespace);
-    let others = pods
-        .list(&ListParams::default())
-        .await
-        .map(|l| l.items.len())
-        .unwrap_or(1);
-    if others == 0 {
-        let ns: Api<k8s_openapi::api::core::v1::Namespace> = Api::all(client);
-        ns.delete(&g.namespace, &DeleteParams::default()).await.ok();
-        println!("  deleted namespace {}", g.namespace);
-    } else {
+    delete_own_namespace(g, client).await;
+    Ok(())
+}
+
+/// Creates the namespace, marked as ours, when it does not exist yet. An
+/// existing one is left unmarked. Failures are left for helm to report.
+async fn create_labelled_namespace(g: &Global) {
+    let Ok(client) = super::kube::client(g).await else {
+        return;
+    };
+    let api: Api<Namespace> = Api::all(client);
+    if let Ok(None) = api.get_opt(&g.namespace).await {
+        let mut ns = Namespace::default();
+        ns.metadata.name = Some(g.namespace.clone());
+        ns.metadata.labels = Some(BTreeMap::from([(
+            CREATED_BY_LABEL.to_string(),
+            CREATED_BY_CLI.to_string(),
+        )]));
+        api.create(&PostParams::default(), &ns).await.ok();
+    }
+}
+
+fn may_delete_namespace(name: &str, labels: Option<&BTreeMap<String, String>>) -> bool {
+    !PROTECTED_NAMESPACES.contains(&name)
+        && name != "cilium-system"
+        && labels
+            .and_then(|l| l.get(CREATED_BY_LABEL))
+            .is_some_and(|v| v == CREATED_BY_CLI)
+}
+
+/// Whether an object is something other than the release's own leftovers or
+/// what Kubernetes puts in every namespace.
+fn is_foreign(meta: &ObjectMeta, release: &str) -> bool {
+    meta.name.as_deref() != Some("kube-root-ca.crt")
+        && meta
+            .labels
+            .as_ref()
+            .and_then(|l| l.get("app.kubernetes.io/instance"))
+            .is_none_or(|v| v != release)
+}
+
+/// An error counts as "something is there": when unsure, keep the namespace.
+async fn has_foreign<K>(client: &Client, g: &Global) -> bool
+where
+    K: Resource<Scope = NamespaceResourceScope> + Clone + DeserializeOwned + Debug,
+    K::DynamicType: Default,
+{
+    let api: Api<K> = Api::namespaced(client.clone(), &g.namespace);
+    match api.list(&ListParams::default()).await {
+        Ok(list) => list.items.iter().any(|o| is_foreign(o.meta(), &g.release)),
+        Err(_) => true,
+    }
+}
+
+/// The namespace goes only if `paqtra install` created it and nothing else
+/// lives there.
+async fn delete_own_namespace(g: &Global, client: Client) {
+    let api: Api<Namespace> = Api::all(client.clone());
+    let ours = matches!(
+        api.get_opt(&g.namespace).await,
+        Ok(Some(ns)) if may_delete_namespace(&g.namespace, ns.metadata.labels.as_ref())
+    );
+    if !ours {
         println!(
-            "  namespace {} kept: {others} pod(s) still there",
+            "  namespace {} kept: not created by `paqtra install`",
             g.namespace
         );
+        return;
     }
-    Ok(())
+    let c = &client;
+    if has_foreign::<Pod>(c, g).await
+        || has_foreign::<Deployment>(c, g).await
+        || has_foreign::<StatefulSet>(c, g).await
+        || has_foreign::<DaemonSet>(c, g).await
+        || has_foreign::<Job>(c, g).await
+        || has_foreign::<CronJob>(c, g).await
+        || has_foreign::<Service>(c, g).await
+        || has_foreign::<PersistentVolumeClaim>(c, g).await
+        || has_foreign::<ConfigMap>(c, g).await
+        || has_foreign::<Secret>(c, g).await
+    {
+        println!(
+            "  namespace {} kept: other resources are still there",
+            g.namespace
+        );
+        return;
+    }
+    match api.delete(&g.namespace, &DeleteParams::default()).await {
+        Ok(_) => println!("  deleted namespace {}", g.namespace),
+        Err(e) => println!("  namespace {} kept: {e}", g.namespace),
+    }
 }
 
 #[cfg(test)]
@@ -669,5 +757,30 @@ mod tests {
             &[],
             &[]
         ));
+    }
+
+    #[test]
+    fn purge_deletes_only_a_namespace_install_created() {
+        let ours = BTreeMap::from([(CREATED_BY_LABEL.to_string(), CREATED_BY_CLI.to_string())]);
+        assert!(may_delete_namespace("paqtra", Some(&ours)));
+        assert!(!may_delete_namespace("paqtra", None));
+        assert!(!may_delete_namespace("paqtra", Some(&BTreeMap::new())));
+        assert!(!may_delete_namespace("cilium-system", Some(&ours)));
+        assert!(!may_delete_namespace("kube-system", Some(&ours)));
+    }
+
+    #[test]
+    fn anything_outside_the_release_keeps_the_namespace() {
+        let meta = |name: &str, instance: Option<&str>| ObjectMeta {
+            name: Some(name.into()),
+            labels: instance.map(|i| {
+                BTreeMap::from([("app.kubernetes.io/instance".to_string(), i.to_string())])
+            }),
+            ..Default::default()
+        };
+        assert!(!is_foreign(&meta("px-jwt", Some("px")), "px"));
+        assert!(!is_foreign(&meta("kube-root-ca.crt", None), "px"));
+        assert!(is_foreign(&meta("mine", None), "px"));
+        assert!(is_foreign(&meta("other", Some("grafana")), "px"));
     }
 }
