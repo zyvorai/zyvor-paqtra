@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-25
+
+2.3.1 was tagged but never published: its tagged commit failed CI under a newer clippy. 2.3.2 is the first release with everything listed under 2.3.1 below. **Read the [2.3.1 upgrade notes](#231---2026-12-25-not-published) before upgrading from 2.3.0**; they apply to 2.3.2.
+
 ### Fixed
 
 - **Uninstalling no longer deletes namespaces Paqtra did not create.** `scripts/deploy.sh k8s-delete` deleted its whole namespace, `cilium-system` by default; it now removes only the objects it installed. `scripts/deploy-remote.sh --uninstall` and `paqtra uninstall --purge` delete the namespace only if they created it and nothing else is in it. A namespace created by an earlier version is not marked, so it is now kept; delete it yourself if you want it gone.
@@ -14,9 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- Documentation site: `websocket-driver` 0.8.3.
+- Documentation site: `websocket-driver` 0.8.3 and `tinypool` 2.1.2 or newer.
 
-## [2.3.1] - 2026-12-25
+## [2.3.1] - 2026-12-25 (not published)
 
 ### Upgrade notes
 
@@ -25,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`AUTH_DISABLED=true` now needs `ENVIRONMENT=development` or `test`.** An unset `ENVIRONMENT` is refused.
 - **Automation that called drain, uncordon, remediate, template apply, packet capture or replay now receives `501`.** None of these ever did anything. If a runbook relied on Paqtra to drain a node or block traffic, it did not: check those nodes and namespaces.
 - **RBAC changes.** `helm upgrade` creates the agent ServiceAccount and its `list pods` ClusterRole, and a `pods/exec` Role and RoleBinding in `kube-system`, so whoever upgrades needs permission to create them. Custom bindings to the API ServiceAccount no longer cover the agent.
-- Upgrade the chart and images together. The login lockout sees browser addresses only when both the 2.3.1 UI and API share `PAQTRA_PROXY_SECRET` (the chart does this).
+- Upgrade the chart and images together. The login lockout sees browser addresses only when both the UI and API (2.3.1 or newer) share `PAQTRA_PROXY_SECRET` (the chart does this).
 
 ### Security
 
