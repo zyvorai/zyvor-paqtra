@@ -14,7 +14,7 @@
 
 ## Quickstart
 
-You need a Kubernetes cluster and a kube-context. Paqtra also needs Cilium with Hubble Relay; `paqtra install --with-cilium` sets it up if it is missing.
+You need a Kubernetes cluster and a kube-context. Paqtra also needs Cilium (1.17 or newer) with Hubble Relay; `paqtra install --with-cilium` sets it up if it is missing.
 
 ```bash
 # Install the CLI (downloads, verifies and installs the latest release)
