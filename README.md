@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/social/paqtra-banner-dark.png">
-  <img src="docs/social/paqtra-banner-light.png" width="840" alt="Paqtra: trace every flow in your cluster. Cilium-native network observability for Kubernetes.">
-</picture>
+<img src="docs/assets/hero.svg" width="100%" alt="Paqtra: trace every flow in your cluster. Cilium-native network observability for Kubernetes.">
 
 [![CI](https://github.com/zyvorai/zyvor-paqtra/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/zyvor-paqtra/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/zyvorai/zyvor-paqtra?label=release&color=0071e3)](https://github.com/zyvorai/zyvor-paqtra/releases)
