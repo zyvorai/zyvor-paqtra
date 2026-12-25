@@ -27,7 +27,7 @@ echo "==> investigate golden checks"
 grep -q 'Observed' web-api/src/services/investigate.rs || fail "Confidence::Observed missing"
 grep -q 'toFQDNs not evaluated' web-api/src/services/investigate.rs || fail "FQDN unknown path missing"
 grep -q 'never writes Cilium BPF' web-api/src/services/investigate.rs || fail "brotherhood rollback note missing"
-grep -q 'investigate/path' web-api/src/main.rs || fail "investigate route missing"
+grep -q 'investigate/path' web-api/src/router.rs || fail "investigate route missing"
 grep -q 'flow_ingest' web-api/src/handlers/health.rs || fail "flow_ingest health missing"
 pass "offline source contracts"
 
