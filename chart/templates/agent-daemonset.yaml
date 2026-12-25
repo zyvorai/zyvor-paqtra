@@ -22,7 +22,9 @@ spec:
         checksum/apps: {{ toYaml .Values.agent.metrics.apps | sha256sum }}
       {{- end }}
     spec:
-      serviceAccountName: {{ include "paqtra.serviceAccountName" . }}
+      serviceAccountName: {{ include "paqtra.agent.serviceAccountName" . }}
+      # A token is mounted only when the agent reads the API (it lists pods).
+      automountServiceAccountToken: {{ eq (include "paqtra.agent.needsAPI" .) "true" }}
       {{- with .Values.global.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}

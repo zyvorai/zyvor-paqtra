@@ -16,6 +16,8 @@ services:
       - RUST_LOG=${RUST_LOG:-info,paqtra_api=debug}
       - ALLOWED_ORIGINS=http://localhost:3001,http://localhost:3000,http://localhost:8080
       - PAQTRA_DATA_DIR=/data
+      # Optional (16+ characters): lets the API see client addresses behind the UI.
+      - PAQTRA_PROXY_SECRET=${PAQTRA_PROXY_SECRET:-}
     volumes:
       - ${KUBECONFIG:-~/.kube/config}:/home/appuser/.kube/config:ro
       - paqtra-data:/data
@@ -34,6 +36,8 @@ services:
       context: ../web-ui
       dockerfile: Dockerfile
     container_name: paqtra-ui
+    environment:
+      - PAQTRA_PROXY_SECRET=${PAQTRA_PROXY_SECRET:-}
     ports:
       - "${UI_PORT:-3001}:8080"
     depends_on:

@@ -11,6 +11,15 @@ LISTEN_PORT="${UI_PORT:-8443}"
 API_UPSTREAM="${API_UPSTREAM:-paqtra-api:9191}"
 API_SCHEME="${API_SCHEME:-http}"
 TLS_DISABLED="${TLS_DISABLED:-0}"
+# Sent with X-Real-IP so the API can tell this proxy from a client. Empty sends
+# neither a secret nor trust: the API then sees only the proxy's address.
+PROXY_SECRET="${PAQTRA_PROXY_SECRET:-}"
+case "$PROXY_SECRET" in
+  *[!A-Za-z0-9_-]*)
+    echo "PAQTRA_PROXY_SECRET may contain only letters, digits, '-' and '_'" >&2
+    exit 1
+    ;;
+esac
 
 mkdir -p "$CERT_DIR" /var/cache/nginx /var/run /tmp /etc/nginx/conf.d
 
@@ -24,6 +33,8 @@ server {
     location /api/ {
         proxy_pass ${API_SCHEME}://${API_UPSTREAM};
         proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Paqtra-Proxy-Secret "${PROXY_SECRET}";
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
     location /ws/ {
@@ -32,6 +43,8 @@ server {
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Paqtra-Proxy-Secret "${PROXY_SECRET}";
     }
     location /health { proxy_pass ${API_SCHEME}://${API_UPSTREAM}; }
     location /ready  { proxy_pass ${API_SCHEME}://${API_UPSTREAM}; }
@@ -53,8 +66,8 @@ if [ ! -f "$CERT" ] || [ ! -f "$KEY" ]; then
   chmod 600 "$KEY" 2>/dev/null || true
 fi
 
-export LISTEN_PORT CERT KEY API_UPSTREAM API_SCHEME
-envsubst '${LISTEN_PORT} ${CERT} ${KEY} ${API_UPSTREAM} ${API_SCHEME}' \
+export LISTEN_PORT CERT KEY API_UPSTREAM API_SCHEME PROXY_SECRET
+envsubst '${LISTEN_PORT} ${CERT} ${KEY} ${API_UPSTREAM} ${API_SCHEME} ${PROXY_SECRET}' \
   < /etc/nginx/templates/default.conf.template \
   > /etc/nginx/conf.d/default.conf
 

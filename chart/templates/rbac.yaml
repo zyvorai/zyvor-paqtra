@@ -20,12 +20,6 @@ rules:
       - get
       - list
       - watch
-  # Read-only bpftool inventory via kubectl exec into cilium-agent
-  - apiGroups: [""]
-    resources:
-      - pods/exec
-    verbs:
-      - create
   - apiGroups: ["discovery.k8s.io"]
     resources:
       - endpointslices
@@ -106,4 +100,67 @@ subjects:
   - kind: ServiceAccount
     name: {{ include "paqtra.serviceAccountName" . }}
     namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+---
+# Read-only Cilium and bpftool views run `kubectl exec` in the cilium-agent pod.
+# The API looks for it in kube-system only, so exec is granted there only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "paqtra.fullname" . }}-cilium-exec
+  namespace: kube-system
+  labels:
+    {{- include "paqtra.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources:
+      - pods/exec
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "paqtra.fullname" . }}-cilium-exec
+  namespace: kube-system
+  labels:
+    {{- include "paqtra.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "paqtra.fullname" . }}-cilium-exec
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "paqtra.serviceAccountName" . }}
+    namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+{{- if include "paqtra.agent.needsAPI" . }}
+---
+# The node agent only lists pods (it asks for those on its own node).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "paqtra.fullname" . }}-agent
+  labels:
+    {{- include "paqtra.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources:
+      - pods
+    verbs:
+      - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "paqtra.fullname" . }}-agent
+  labels:
+    {{- include "paqtra.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "paqtra.fullname" . }}-agent
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "paqtra.agent.serviceAccountName" . }}
+    namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+{{- end }}
 {{- end }}

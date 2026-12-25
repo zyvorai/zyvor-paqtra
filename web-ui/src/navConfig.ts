@@ -58,11 +58,6 @@ export const NAV_GROUPS: NavGroup[] = [
         blurb: 'DNS queries observed by Cilium’s DNS proxy.',
       },
       {
-        path: '/capture',
-        label: 'Capture',
-        blurb: 'Filtered, time-bounded packet capture for deep investigation.',
-      },
-      {
         path: '/topology',
         label: 'Topology',
         blurb: 'The observed-traffic dependency graph, live.',
@@ -150,7 +145,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         path: '/anomalies',
         label: 'Anomalies',
-        blurb: 'Detected network anomalies and review-only remediations.',
+        blurb: 'Detected network anomalies, for review.',
       },
       {
         path: '/policies',
@@ -264,12 +259,6 @@ export const PAGE_HEROES: Record<string, PageHeroCopy> = {
     lede: 'DNS queries observed by Cilium’s DNS proxy.',
     tint: 'amber',
   },
-  '/capture': {
-    eyebrow: 'Investigate',
-    title: 'Watch the wire, live.',
-    lede: 'Filtered, time-bounded packet capture — observe-only.',
-    tint: 'red',
-  },
   '/topology': {
     eyebrow: 'Investigate',
     title: 'See the graph move.',
@@ -355,7 +344,7 @@ export const PAGE_HEROES: Record<string, PageHeroCopy> = {
   '/anomalies': {
     eyebrow: 'Security',
     title: 'Behavior that stands out.',
-    lede: 'Detected network anomalies and review-only remediations.',
+    lede: 'Detected network anomalies, for review.',
     tint: 'purple',
   },
   '/policies': {
@@ -570,13 +559,8 @@ export const PAGE_HEROES: Record<string, PageHeroCopy> = {
   },
   '/node-drain': {
     eyebrow: 'Fleet',
-    title: 'Drain a node, safely.',
-    lede: 'Gracefully drain nodes for maintenance.',
-  },
-  '/replay': {
-    eyebrow: 'Investigate',
-    title: 'Replay a moment.',
-    lede: 'Record and replay network flows for time-travel debugging.',
+    title: 'Which nodes take new pods.',
+    lede: 'Read-only view of cordoned nodes. Drain and uncordon with kubectl.',
   },
   '/mirror': {
     eyebrow: 'Diagnostics',

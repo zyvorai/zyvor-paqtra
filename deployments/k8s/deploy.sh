@@ -82,14 +82,28 @@ generate_tls() {
     ok "TLS secret created: paqtra-tls"
 }
 
-# ─── Generate JWT secret ────────────────────────────────────
-generate_jwt_secret() {
-    local secret
-    secret=$(openssl rand -hex 32 2>/dev/null || head -c 64 /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c 64)
+# ─── Secrets ────────────────────────────────────────────────
+# Create paqtra-secrets with random values, keeping one that is already usable.
+# Missing values and the sample values once published in this repository
+# (REPLACE_WITH_..., change-me-...) are replaced; the API refuses those.
+ensure_secrets() {
+    local key value usable=true
+    for key in jwt-secret admin-password proxy-secret; do
+        value=$(kubectl -n "${NAMESPACE}" get secret paqtra-secrets -o "jsonpath={.data.${key}}" 2>/dev/null | base64 -d 2>/dev/null || true)
+        case "${value}" in ""|REPLACE_*|change-me*) usable=false ;; esac
+    done
+    if [ "${usable}" = true ]; then
+        ok "Keeping the existing paqtra-secrets"
+        return
+    fi
     kubectl -n "${NAMESPACE}" create secret generic paqtra-secrets \
-        --from-literal=jwt-secret="${secret}" \
+        --from-literal=jwt-secret="$(openssl rand -hex 32)" \
+        --from-literal=admin-username=admin \
+        --from-literal=admin-password="$(openssl rand -hex 16)" \
+        --from-literal=proxy-secret="$(openssl rand -hex 32)" \
         --dry-run=client -o yaml | kubectl apply -f -
-    ok "JWT secret created"
+    ok "paqtra-secrets generated. Read the admin password with:"
+    ok "  kubectl -n ${NAMESPACE} get secret paqtra-secrets -o jsonpath='{.data.admin-password}' | base64 -d"
 }
 
 # ─── Deploy ──────────────────────────────────────────────────
@@ -112,7 +126,7 @@ deploy() {
     fi
 
     # Secrets
-    generate_jwt_secret
+    ensure_secrets
     generate_tls
 
     # Apply deployments

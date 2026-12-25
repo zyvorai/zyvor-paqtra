@@ -28,7 +28,7 @@ tags:
   - name: Policies
     description: CiliumNetworkPolicy CRUD and simulation
   - name: Anomalies
-    description: ML-driven anomaly detection and remediation
+    description: Anomaly detection (report only)
   - name: Compliance
     description: Compliance frameworks and audit
   - name: Modules
@@ -48,7 +48,7 @@ tags:
   - name: Metrics
     description: Internal metrics and Prometheus exposition
   - name: Replay
-    description: Flow recording and replay
+    description: Flow recording and replay (not implemented)
   - name: Healer
     description: Automated problem detection and remediation
   - name: RootCause
@@ -92,7 +92,7 @@ tags:
   - name: Changes
     description: Change log with rollback support
   - name: Capture
-    description: Packet capture sessions
+    description: Packet capture sessions (not implemented)
   - name: Mirror
     description: Traffic mirroring rules
   - name: Costs
@@ -567,16 +567,14 @@ paths:
     post:
       operationId: applyPolicyTemplate
       tags: [Policies]
-      summary: Apply a policy template to a namespace
+      summary: Apply a policy template to a namespace (not implemented)
+      deprecated: true
+      description: "Nothing is applied. Copy the template YAML into the policy editor or kubectl."
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "200":
-          description: Template applied
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StatusMessage"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   # ── Anomalies ───────────────────────────────────────────────
   /api/v1/anomalies:
@@ -616,16 +614,14 @@ paths:
     post:
       operationId: remediateAnomaly
       tags: [Anomalies]
-      summary: Trigger automated remediation for an anomaly
+      summary: Trigger automated remediation for an anomaly (not implemented)
+      deprecated: true
+      description: "Anomalies are reported only; nothing in the cluster is changed."
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "200":
-          description: Remediation result
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RemediationResult"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   # ── Compliance ──────────────────────────────────────────────
   /api/v1/compliance/frameworks:
@@ -759,7 +755,7 @@ paths:
     get:
       operationId: nodeDrainStatus
       tags: [Nodes]
-      summary: Get drain status for all nodes
+      summary: Get scheduling status for all nodes (read-only)
       responses:
         "200":
           description: Drain status per node
@@ -777,47 +773,23 @@ paths:
     post:
       operationId: drainNode
       tags: [Nodes]
-      summary: Initiate graceful node drain
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [node]
-              properties:
-                node:
-                  type: string
+      summary: Initiate graceful node drain (not implemented)
+      deprecated: true
+      description: "Paqtra does not cordon or evict. Use kubectl drain."
       responses:
-        "200":
-          description: Drain initiated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StatusMessage"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   /api/v1/nodes/uncordon:
     post:
       operationId: uncordonNode
       tags: [Nodes]
-      summary: Uncordon a previously cordoned node
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [node]
-              properties:
-                node:
-                  type: string
+      summary: Uncordon a previously cordoned node (not implemented)
+      deprecated: true
+      description: "Paqtra does not change node scheduling. Use kubectl uncordon."
       responses:
-        "200":
-          description: Node uncordoned
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StatusMessage"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   # ── Security ────────────────────────────────────────────────
   /api/v1/security/posture:
@@ -1024,58 +996,36 @@ paths:
     get:
       operationId: listRecordings
       tags: [Replay]
-      summary: List flow recordings
+      summary: List flow recordings (not implemented)
+      deprecated: true
+      description: "Flow replay is not built."
       responses:
-        "200":
-          description: Recording list
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  recordings:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/ReplayRecording"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   /api/v1/modules/replay/start:
     post:
       operationId: startRecording
       tags: [Replay]
-      summary: Start a new flow recording
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                namespace:
-                  type: string
+      summary: Start a new flow recording (not implemented)
+      deprecated: true
+      description: "Flow replay is not built."
       responses:
-        "200":
-          description: Recording started
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StatusMessage"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   /api/v1/modules/replay/{id}/stop:
     post:
       operationId: stopRecording
       tags: [Replay]
-      summary: Stop an active recording
+      summary: Stop an active recording (not implemented)
+      deprecated: true
+      description: "Flow replay is not built."
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "200":
-          description: Recording stopped
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StatusMessage"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   # ── Healer ──────────────────────────────────────────────────
   /api/v1/modules/healer/problems:
@@ -1965,62 +1915,36 @@ paths:
     get:
       operationId: listCaptureSessions
       tags: [Capture]
-      summary: List packet capture sessions
+      summary: List packet capture sessions (not implemented)
+      deprecated: true
+      description: "Packet capture is not built."
       responses:
-        "200":
-          description: Session list
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  sessions:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/CaptureSession"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   /api/v1/modules/capture/start:
     post:
       operationId: startCapture
       tags: [Capture]
-      summary: Start a packet capture
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                target_pod:
-                  type: string
-                namespace:
-                  type: string
-                filter:
-                  type: string
+      summary: Start a packet capture (not implemented)
+      deprecated: true
+      description: "Packet capture is not built."
       responses:
-        "200":
-          description: Capture started
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StatusMessage"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   /api/v1/modules/capture/{id}/stop:
     post:
       operationId: stopCapture
       tags: [Capture]
-      summary: Stop an active capture session
+      summary: Stop an active capture session (not implemented)
+      deprecated: true
+      description: "Packet capture is not built."
       parameters:
         - $ref: "#/components/parameters/ResourceId"
       responses:
-        "200":
-          description: Capture stopped
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StatusMessage"
+        "501":
+          description: "Not implemented; the body has code not_implemented. No audit entry is written."
 
   # ── Mirror ──────────────────────────────────────────────────
   /api/v1/modules/mirror/rules:
@@ -3001,19 +2925,6 @@ components:
         detection_window_secs:
           type: integer
 
-    RemediationResult:
-      type: object
-      properties:
-        id:
-          type: string
-        status:
-          type: string
-        action_taken:
-          type: string
-        timestamp:
-          type: string
-          format: date-time
-
     # ── Events ─────────────────────────────────────────────────
     K8sEvent:
       type: object
@@ -3365,31 +3276,6 @@ components:
           type: integer
 
     # ── Replay ─────────────────────────────────────────────────
-    ReplayRecording:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        namespace:
-          type: string
-        start_time:
-          type: string
-          format: date-time
-        end_time:
-          type: string
-          format: date-time
-        flow_count:
-          type: integer
-          format: int64
-        status:
-          type: string
-          enum: [recording, completed, failed]
-        size_bytes:
-          type: integer
-          format: int64
-
     # ── Healer ─────────────────────────────────────────────────
     HealerProblem:
       type: object
@@ -4098,34 +3984,6 @@ components:
           type: boolean
 
     # ── Capture ────────────────────────────────────────────────
-    CaptureSession:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        target_pod:
-          type: string
-        namespace:
-          type: string
-        interface_name:
-          type: string
-        filter:
-          type: string
-        status:
-          type: string
-          enum: [capturing, completed, failed]
-        packet_count:
-          type: integer
-          format: int64
-        size_bytes:
-          type: integer
-          format: int64
-        started_at:
-          type: string
-          format: date-time
-
     # ── Mirror ─────────────────────────────────────────────────
     MirrorRule:
       type: object

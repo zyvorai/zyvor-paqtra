@@ -5,18 +5,19 @@
 
 use axum::{
     extract::{ConnectInfo, State},
-    http::{header, StatusCode},
+    http::{header, HeaderMap, StatusCode},
     response::{IntoResponse, Response},
     Extension, Json,
 };
 use jsonwebtoken::{encode, Algorithm, EncodingKey, Header};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use crate::middleware::auth::Claims;
+use crate::middleware::client_ip::client_ip;
 use crate::services::login_guard::guard;
 use crate::services::users::{self, Role};
 use crate::AppState;
@@ -42,10 +43,17 @@ const TOKEN_TTL_SECS: u64 = 24 * 60 * 60;
 /// Longer passwords are refused before hashing, so they cannot be used to burn CPU.
 const MAX_LOGIN_PASSWORD_BYTES: usize = 1024;
 
-fn client_ip(conn: &Option<Extension<ConnectInfo<SocketAddr>>>) -> IpAddr {
-    conn.as_ref()
-        .map(|c| c.0 .0.ip())
-        .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED))
+/// The address login failures are counted against.
+fn caller_ip(
+    state: &AppState,
+    headers: &HeaderMap,
+    conn: &Option<Extension<ConnectInfo<SocketAddr>>>,
+) -> IpAddr {
+    client_ip(
+        headers,
+        conn.as_ref().map(|c| c.0 .0),
+        &state.config.proxy_secret,
+    )
 }
 
 /// Printable, bounded form of a client-supplied name, safe for logs and audit.
@@ -125,9 +133,10 @@ async fn authenticate(
 pub async fn login(
     State(state): State<Arc<AppState>>,
     conn: Option<Extension<ConnectInfo<SocketAddr>>>,
+    headers: HeaderMap,
     Json(body): Json<LoginRequest>,
 ) -> Result<Json<LoginResponse>, Response> {
-    let ip = client_ip(&conn);
+    let ip = caller_ip(&state, &headers, &conn);
     if let Err(retry) = guard().check(ip, Instant::now()) {
         tracing::warn!(%ip, "login refused: too many failed attempts");
         return Err(too_many_attempts(retry));
@@ -235,6 +244,7 @@ pub async fn change_password(
     State(state): State<Arc<AppState>>,
     conn: Option<Extension<ConnectInfo<SocketAddr>>>,
     claims: Option<Extension<Claims>>,
+    headers: HeaderMap,
     Json(req): Json<ChangePasswordRequest>,
 ) -> Result<Json<Value>, Response> {
     let err =
@@ -257,7 +267,7 @@ pub async fn change_password(
     users::validate_password(&req.new_password).map_err(|m| err(StatusCode::BAD_REQUEST, m))?;
 
     // Guessing the current password here is guessing a password: share the login throttle.
-    let ip = client_ip(&conn);
+    let ip = caller_ip(&state, &headers, &conn);
     if let Err(retry) = guard().check(ip, Instant::now()) {
         return Err(too_many_attempts(retry));
     }

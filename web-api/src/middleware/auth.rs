@@ -446,11 +446,11 @@ mod tests {
     fn every_editor_write_is_a_real_route() {
         // Catches typos and drift: an entry that matches no route would silently
         // grant nothing (or be renamed away from the handler that enforces it).
-        let main = include_str!("../main.rs");
+        let router = include_str!("../router.rs");
         for (_, pattern) in EDITOR_WRITES {
             assert!(
-                main.contains(&format!("\"{pattern}\"")),
-                "{pattern} is not routed in main.rs"
+                router.contains(&format!("\"{pattern}\"")),
+                "{pattern} is not routed in router.rs"
             );
         }
     }
@@ -515,11 +515,11 @@ mod tests {
 
     #[test]
     fn every_scoped_entry_is_a_real_route() {
-        let main = include_str!("../main.rs");
+        let router = include_str!("../router.rs");
         for (_, pattern) in SCOPED_ACCESS {
             assert!(
-                main.contains(&format!("\"{pattern}\"")),
-                "{pattern} is not routed in main.rs"
+                router.contains(&format!("\"{pattern}\"")),
+                "{pattern} is not routed in router.rs"
             );
         }
     }

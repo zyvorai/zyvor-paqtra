@@ -84,6 +84,29 @@ Create the name of the service account to use
 {{- end }}
 
 {{/*
+Name of the node agent's service account. It is separate from the API's, so a
+node pod never holds the API's permissions. `dict` keeps upgrades with
+--reuse-values working, where agent.serviceAccount does not exist yet.
+*/}}
+{{- define "paqtra.agent.serviceAccountName" -}}
+{{- $sa := .Values.agent.serviceAccount | default dict }}
+{{- if ne $sa.create false }}
+{{- default (printf "%s-agent" (include "paqtra.fullname" .)) $sa.name }}
+{{- else }}
+{{- default "default" $sa.name }}
+{{- end }}
+{{- end }}
+
+{{/*
+"true" when the agent reads the Kubernetes API: it lists pods to name pod
+cgroups (hostAccess) and to find annotated applications (appDiscovery).
+*/}}
+{{- define "paqtra.agent.needsAPI" -}}
+{{- $m := .Values.agent.metrics }}
+{{- if and .Values.agent.enabled $m.enabled (or $m.hostAccess $m.appDiscovery) }}true{{ end }}
+{{- end }}
+
+{{/*
 API image with tag
 */}}
 {{- define "paqtra.api.image" -}}

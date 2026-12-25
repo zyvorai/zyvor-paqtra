@@ -35,6 +35,7 @@ fn config(auth_disabled: bool) -> Config {
         admin_username: "admin".into(),
         admin_password: "password-123".into(),
         api_key: String::new(),
+        proxy_secret: String::new(),
         ui_dist_dir: None,
         prometheus_url: None,
         hubble_addresses: vec![("local".into(), "127.0.0.1:4245".into())],

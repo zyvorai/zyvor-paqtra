@@ -10,16 +10,19 @@
 //   Default – everything else                          (100 req/s per IP)
 
 use axum::{
-    extract::{ConnectInfo, Request},
+    extract::{ConnectInfo, Request, State},
     http::{Method, StatusCode},
     middleware::Next,
     response::{IntoResponse, Response},
 };
 use dashmap::DashMap;
 use std::collections::HashMap;
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-use std::sync::OnceLock;
+use std::net::{IpAddr, SocketAddr};
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+
+use super::client_ip::client_ip;
+use crate::AppState;
 
 // ---------------------------------------------------------------------------
 // Tier classification
@@ -224,12 +227,16 @@ fn limiter() -> &'static TieredRateLimiter {
 ///   - Heavy (20 req/s): flows, heatmap, dependencies, service-map, security findings
 ///   - Mutating (10 req/s): POST / PUT / DELETE / PATCH
 ///   - Default (100 req/s): everything else
-pub async fn rate_limit_middleware(request: Request, next: Next) -> Response {
-    let ip = request
+pub async fn rate_limit_middleware(
+    State(state): State<Arc<AppState>>,
+    request: Request,
+    next: Next,
+) -> Response {
+    let peer = request
         .extensions()
         .get::<ConnectInfo<SocketAddr>>()
-        .map(|ci| ci.0.ip())
-        .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED));
+        .map(|ci| ci.0);
+    let ip = client_ip(request.headers(), peer, &state.config.proxy_secret);
 
     let tier = classify(request.method(), request.uri().path());
 

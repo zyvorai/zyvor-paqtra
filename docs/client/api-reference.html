@@ -109,7 +109,6 @@ ul.bullets li{margin-bottom:4px}
   <p style="margin-top:12px"><strong>Admin role</strong> is required for destructive operations:</p>
   <ul class="bullets">
     <li>Create / update / delete policies</li>
-    <li>Drain node</li>
     <li>Chaos experiments</li>
     <li>Healer fix actions</li>
   </ul>
@@ -291,11 +290,8 @@ paqtra_flows_total{verdict="FORWARDED"} 1489203</pre></div>
 </div>
 
 <div class="endpoint">
-  <div class="endpoint-header"><span class="method post">POST</span><span class="path">/api/v1/anomalies/{id}/remediate</span><span class="desc">Auto-remediate an anomaly</span><span class="badge-admin">ADMIN</span></div>
-  <div class="endpoint-body"><h5>Example Response</h5><pre>{
-  "id": "anom-44b1", "action": "policy_applied", "policy_id": "pol-auto-9c3f",
-  "status": "remediated"
-}</pre></div>
+  <div class="endpoint-header"><span class="method post">POST</span><span class="path">/api/v1/anomalies/{id}/remediate</span><span class="desc">Remediate an anomaly (not implemented)</span><span class="badge-admin">ADMIN</span></div>
+  <div class="endpoint-body"><p>Not implemented: returns 501 <code>not_implemented</code>.</p></div>
 </div>
 
 <div class="endpoint">
@@ -409,27 +405,18 @@ paqtra_flows_total{verdict="FORWARDED"} 1489203</pre></div>
 <h3>Traffic Replay</h3>
 
 <div class="endpoint">
-  <div class="endpoint-header"><span class="method get">GET</span><span class="path">/api/v1/replay/recordings</span><span class="desc">List traffic recordings</span></div>
-  <div class="endpoint-body"><h5>Example Response</h5><pre>{
-  "recordings": [
-    { "id": "rec-a1f0", "namespace": "production", "duration_sec": 600, "flow_count": 24801 }
-  ]
-}</pre></div>
+  <div class="endpoint-header"><span class="method get">GET</span><span class="path">/api/v1/replay/recordings</span><span class="desc">List traffic recordings (not implemented)</span></div>
+  <div class="endpoint-body"><p>Not implemented: returns 501 <code>not_implemented</code>.</p></div>
 </div>
 
 <div class="endpoint">
-  <div class="endpoint-header"><span class="method post">POST</span><span class="path">/api/v1/replay/start</span><span class="desc">Start a traffic replay session</span></div>
-  <div class="endpoint-body"><h5>Example Response</h5><pre>{
-  "session_id": "rpl-c221", "recording_id": "rec-a1f0",
-  "speed": 1.0, "status": "replaying"
-}</pre></div>
+  <div class="endpoint-header"><span class="method post">POST</span><span class="path">/api/v1/replay/start</span><span class="desc">Start a replay session (not implemented)</span></div>
+  <div class="endpoint-body"><p>Not implemented: returns 501 <code>not_implemented</code>.</p></div>
 </div>
 
 <div class="endpoint">
-  <div class="endpoint-header"><span class="method post">POST</span><span class="path">/api/v1/replay/{id}/stop</span><span class="desc">Stop a running replay session</span></div>
-  <div class="endpoint-body"><h5>Example Response</h5><pre>{
-  "session_id": "rpl-c221", "status": "stopped", "flows_replayed": 18420
-}</pre></div>
+  <div class="endpoint-header"><span class="method post">POST</span><span class="path">/api/v1/replay/{id}/stop</span><span class="desc">Stop a replay session (not implemented)</span></div>
+  <div class="endpoint-body"><p>Not implemented: returns 501 <code>not_implemented</code>.</p></div>
 </div>
 
 <h3>Network Healer</h3>
@@ -836,11 +823,8 @@ paqtra_flows_total{verdict="FORWARDED"} 1489203</pre></div>
 </div>
 
 <div class="endpoint">
-  <div class="endpoint-header"><span class="method post">POST</span><span class="path">/api/v1/nodes/drain/status</span><span class="desc">Get or initiate node drain status</span><span class="badge-admin">ADMIN</span></div>
-  <div class="endpoint-body"><h5>Example Response</h5><pre>{
-  "node": "worker-03", "status": "draining",
-  "endpoints_remaining": 12, "estimated_seconds": 45
-}</pre></div>
+  <div class="endpoint-header"><span class="method get">GET</span><span class="path">/api/v1/nodes/drain/status</span><span class="desc">Which nodes are cordoned (read-only)</span></div>
+  <div class="endpoint-body"><p>Paqtra does not drain or uncordon nodes; use kubectl.</p></div>
 </div>
 
 <div class="endpoint">

@@ -15,119 +15,44 @@ use serde::{Deserialize, Serialize};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-#[derive(Debug, Deserialize)]
-pub struct StartRecordingRequest {
-    #[serde(default = "default_recording_name")]
-    pub name: String,
-    #[serde(default)]
-    pub namespace: Option<String>,
-}
-
-fn default_recording_name() -> String {
-    "recording".to_string()
-}
-
 // ── Replay ──────────────────────────────────────────────────
-
-#[derive(Debug, Clone, Serialize)]
-pub struct ReplayRecording {
-    pub id: String,
-    pub name: String,
-    pub namespace: String,
-    pub start_time: String,
-    pub end_time: String,
-    pub flow_count: u64,
-    pub status: String,
-    pub size_bytes: u64,
-}
-
-const RECORDINGS_PREFIX: &str = "cv:recordings:";
 
 pub async fn list_recordings(
     State(state): State<Arc<AppState>>,
-    Query(params): Query<PaginationQuery>,
-) -> Json<serde_json::Value> {
+) -> (StatusCode, Json<serde_json::Value>) {
     track_request(&state, |_| {}).await;
-    let items = state
-        .cache
-        .list_values(RECORDINGS_PREFIX)
-        .await
-        .unwrap_or_default();
-    Json(paginate_json(items, &params, "recordings"))
+    super::not_implemented(
+        "Flow replay",
+        "Paqtra does not record or replay flows here. Stored flow history is at /api/v1/flows/history.",
+    )
 }
 
 pub async fn start_recording(
     State(state): State<Arc<AppState>>,
     claims: Option<axum::Extension<crate::middleware::auth::Claims>>,
-    Json(body): Json<StartRecordingRequest>,
-) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
-    super::check_editor(&state, &claims)?;
+) -> (StatusCode, Json<serde_json::Value>) {
+    if let Err(refused) = super::check_editor(&state, &claims) {
+        return refused;
+    }
     track_request(&state, |_| {}).await;
-
-    let id = format!("rec-{}", uuid::Uuid::new_v4());
-    let ns = body.namespace.as_deref().unwrap_or("default");
-    let now = chrono::Utc::now().to_rfc3339();
-    let recording = serde_json::json!({
-        "id": id,
-        "name": body.name,
-        "namespace": ns,
-        "start_time": now,
-        "status": "recording",
-        "flow_count": 0,
-    });
-
-    let _ = state
-        .cache
-        .set_persistent(&format!("{}{}", RECORDINGS_PREFIX, id), &recording)
-        .await;
-    audit_log(
-        &state,
-        "recording.start",
-        &id,
-        ns,
-        "Recording started",
-        &actor_from_claims(&claims),
-        "success",
+    super::not_implemented(
+        "Flow replay",
+        "Paqtra does not record or replay flows here. Stored flow history is at /api/v1/flows/history.",
     )
-    .await;
-
-    Ok(Json(serde_json::json!({
-        "id": id,
-        "name": body.name,
-        "status": "recording",
-        "message": "Recording started",
-    })))
 }
 
 pub async fn stop_recording(
     State(state): State<Arc<AppState>>,
     claims: Option<axum::Extension<crate::middleware::auth::Claims>>,
-    Path(id): Path<String>,
-) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
-    super::check_editor(&state, &claims)?;
-    track_request(&state, |_| {}).await;
-
-    let key = format!("{}{}", RECORDINGS_PREFIX, id);
-    if let Ok(Some(mut rec)) = state.cache.get::<serde_json::Value>(&key).await {
-        rec["status"] = serde_json::json!("completed");
-        rec["end_time"] = serde_json::json!(chrono::Utc::now().to_rfc3339());
-        let _ = state.cache.set_persistent(&key, &rec).await;
-        audit_log(
-            &state,
-            "recording.stop",
-            &id,
-            "",
-            "Recording stopped",
-            &actor_from_claims(&claims),
-            "success",
-        )
-        .await;
-        Ok(Json(
-            serde_json::json!({ "id": id, "status": "stopped", "message": "Recording stopped" }),
-        ))
-    } else {
-        Ok(Json(serde_json::json!({ "id": id, "status": "not_found" })))
+) -> (StatusCode, Json<serde_json::Value>) {
+    if let Err(refused) = super::check_editor(&state, &claims) {
+        return refused;
     }
+    track_request(&state, |_| {}).await;
+    super::not_implemented(
+        "Flow replay",
+        "Paqtra does not record or replay flows here. Stored flow history is at /api/v1/flows/history.",
+    )
 }
 
 // ── Healer ──────────────────────────────────────────────────

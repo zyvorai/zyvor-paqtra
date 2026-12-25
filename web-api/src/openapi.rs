@@ -59,13 +59,13 @@ pub fn openapi_spec() -> serde_json::Value {
         "tags": [
             { "name": "Flows", "description": "Network flow monitoring and statistics" },
             { "name": "Policies", "description": "Cilium network policy management" },
-            { "name": "Anomalies", "description": "Anomaly detection and remediation" },
+            { "name": "Anomalies", "description": "Anomaly detection" },
             { "name": "Compliance", "description": "Security compliance frameworks and auditing" },
             { "name": "Security", "description": "Security posture and zero-trust scoring" },
             { "name": "Nodes & Endpoints", "description": "Kubernetes nodes, endpoints, and events" },
             { "name": "Modules", "description": "Intelligence modules: autopolicy, chaos, canary, replay, healer, rootcause" },
             { "name": "Diagnostics", "description": "Cluster diagnostics and connectivity testing" },
-            { "name": "Infrastructure", "description": "Cluster health, node drain, service map, and DNS" },
+            { "name": "Infrastructure", "description": "Cluster health, node scheduling status, service map, and DNS" },
             { "name": "eBPF", "description": "eBPF kernel map introspection: conntrack, ipcache, LB, drops" },
             { "name": "WebSocket", "description": "Real-time streaming via WebSocket" },
             { "name": "Health", "description": "Health and readiness probes" }
@@ -987,17 +987,15 @@ fn paths_anomalies_compliance_security() -> serde_json::Value {
         "/anomalies/{id}/remediate": {
             "post": {
                 "tags": ["Anomalies"],
-                "summary": "Remediate anomaly",
-                "description": "Apply automated remediation for a detected anomaly. Requires admin role.",
+                "summary": "Remediate anomaly (not implemented)",
+                "deprecated": true,
+                "description": "Anomalies are reported only; nothing in the cluster is changed.",
                 "parameters": [
                     { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
                 ],
                 "responses": {
-                    "200": { "description": "Remediation applied" },
                     "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "403": { "$ref": "#/components/responses/Forbidden" },
-                    "404": { "$ref": "#/components/responses/NotFound" },
-                    "500": { "$ref": "#/components/responses/InternalError" }
+                    "501": { "description": "Not implemented; no audit entry is written" }
                 }
             }
         },
@@ -1298,52 +1296,39 @@ fn paths_nodes_endpoints_modules() -> serde_json::Value {
         "/modules/replay/recordings": {
             "get": {
                 "tags": ["Modules"],
-                "summary": "List replay recordings",
-                "description": "List all flow replay recording sessions.",
+                "summary": "List replay recordings (not implemented)",
+                "deprecated": true,
+                "description": "Flow replay is not built.",
                 "responses": {
-                    "200": { "description": "List of recordings" },
                     "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "500": { "$ref": "#/components/responses/InternalError" }
+                    "501": { "description": "Not implemented; no audit entry is written" }
                 }
             }
         },
         "/modules/replay/start": {
             "post": {
                 "tags": ["Modules"],
-                "summary": "Start recording",
-                "description": "Start a new flow recording session for later replay.",
-                "requestBody": {
-                    "required": true,
-                    "content": { "application/json": { "schema": {
-                        "type": "object",
-                        "properties": {
-                            "namespace": { "type": "string" },
-                            "duration_seconds": { "type": "integer" },
-                            "filters": { "type": "object", "additionalProperties": true }
-                        }
-                    } } }
-                },
+                "summary": "Start recording (not implemented)",
+                "deprecated": true,
+                "description": "Flow replay is not built.",
                 "responses": {
-                    "200": { "description": "Recording started" },
                     "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "403": { "$ref": "#/components/responses/Forbidden" },
-                    "500": { "$ref": "#/components/responses/InternalError" }
+                    "501": { "description": "Not implemented; no audit entry is written" }
                 }
             }
         },
         "/modules/replay/{id}/stop": {
             "post": {
                 "tags": ["Modules"],
-                "summary": "Stop recording",
-                "description": "Stop an active flow recording session.",
+                "summary": "Stop recording (not implemented)",
+                "deprecated": true,
+                "description": "Flow replay is not built.",
                 "parameters": [
                     { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
                 ],
                 "responses": {
-                    "200": { "description": "Recording stopped" },
                     "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "404": { "$ref": "#/components/responses/NotFound" },
-                    "500": { "$ref": "#/components/responses/InternalError" }
+                    "501": { "description": "Not implemented; no audit entry is written" }
                 }
             }
         },
@@ -1438,7 +1423,7 @@ fn paths_diagnostics_infra_ebpf_ws() -> serde_json::Value {
             "get": {
                 "tags": ["Infrastructure"],
                 "summary": "Node drain status",
-                "description": "Check the status of any ongoing node drain operations.",
+                "description": "Read-only: which nodes are cordoned.",
                 "responses": {
                     "200": { "description": "Drain status" },
                     "401": { "$ref": "#/components/responses/Unauthorized" },
@@ -1449,24 +1434,12 @@ fn paths_diagnostics_infra_ebpf_ws() -> serde_json::Value {
         "/nodes/drain": {
             "post": {
                 "tags": ["Infrastructure"],
-                "summary": "Drain a node",
-                "description": "Initiate graceful drain of a Kubernetes node. Requires admin role.",
-                "requestBody": {
-                    "required": true,
-                    "content": { "application/json": { "schema": {
-                        "type": "object",
-                        "properties": {
-                            "node_name": { "type": "string" },
-                            "grace_period_seconds": { "type": "integer", "default": 300 }
-                        },
-                        "required": ["node_name"]
-                    } } }
-                },
+                "summary": "Drain a node (not implemented)",
+                "deprecated": true,
+                "description": "Paqtra does not cordon or evict. Use kubectl drain.",
                 "responses": {
-                    "200": { "description": "Drain initiated" },
                     "401": { "$ref": "#/components/responses/Unauthorized" },
-                    "403": { "$ref": "#/components/responses/Forbidden" },
-                    "500": { "$ref": "#/components/responses/InternalError" }
+                    "501": { "description": "Not implemented; no audit entry is written" }
                 }
             }
         },

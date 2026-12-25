@@ -37,12 +37,6 @@ fn default_export_format() -> String {
     "json".to_string()
 }
 
-#[derive(Debug, Deserialize)]
-pub struct NodeActionRequest {
-    #[serde(default)]
-    pub node: String,
-}
-
 // ── WireGuard Peers ───────────────────────────────────────
 
 pub async fn wireguard_peers(
@@ -684,53 +678,29 @@ pub async fn node_drain_status(
 pub async fn drain_node(
     State(state): State<Arc<AppState>>,
     claims: Option<axum::Extension<crate::middleware::auth::Claims>>,
-    Json(body): Json<NodeActionRequest>,
-) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
-    check_admin(&state, &claims)?;
+) -> (StatusCode, Json<serde_json::Value>) {
+    if let Err(refused) = check_admin(&state, &claims) {
+        return refused;
+    }
     track_request(&state, |_| {}).await;
-    let node = &body.node;
-    audit_log(
-        &state,
-        "node.drain",
-        node,
-        "",
-        "Node drain initiated",
-        &actor_from_claims(&claims),
-        "success",
+    super::not_implemented(
+        "Node drain",
+        "Paqtra does not cordon or evict anything. Use kubectl drain.",
     )
-    .await;
-    Ok(Json(serde_json::json!({
-        "node": node,
-        "status": "draining",
-        "message": "Node drain initiated, pods being evicted gracefully",
-        "started_at": chrono::Utc::now().to_rfc3339()
-    })))
 }
 
 pub async fn uncordon_node(
     State(state): State<Arc<AppState>>,
     claims: Option<axum::Extension<crate::middleware::auth::Claims>>,
-    Json(body): Json<NodeActionRequest>,
-) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
-    check_admin(&state, &claims)?;
+) -> (StatusCode, Json<serde_json::Value>) {
+    if let Err(refused) = check_admin(&state, &claims) {
+        return refused;
+    }
     track_request(&state, |_| {}).await;
-    let node = &body.node;
-    audit_log(
-        &state,
-        "node.uncordon",
-        node,
-        "",
-        "Node uncordoned",
-        &actor_from_claims(&claims),
-        "success",
+    super::not_implemented(
+        "Node uncordon",
+        "Paqtra does not change node scheduling. Use kubectl uncordon.",
     )
-    .await;
-    Ok(Json(serde_json::json!({
-        "node": node,
-        "status": "ready",
-        "message": "Node uncordoned and scheduling resumed",
-        "cordon": false
-    })))
 }
 
 // ── Pod Security ──────────────────────────────────────────

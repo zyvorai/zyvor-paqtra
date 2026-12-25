@@ -75,6 +75,12 @@ spec:
               name: paqtra-secrets
               key: api-key
               optional: true
+        - name: PAQTRA_PROXY_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: paqtra-secrets
+              key: proxy-secret
+              optional: true
         - name: RUST_LOG
           value: "info,paqtra_api=debug"
         resources:

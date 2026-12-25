@@ -62,10 +62,13 @@ cmd_up() {
     if [ ! -f "${ROOT}/deployments/.env" ]; then
         if [ -f "${ROOT}/deployments/.env.example" ]; then
             cp "${ROOT}/deployments/.env.example" "${ROOT}/deployments/.env"
-            # Generate a random JWT secret
-            JWT=$(openssl rand -base64 48)
-            sed -i "s|your-secret-key-at-least-32-characters-long|${JWT}|" "${ROOT}/deployments/.env"
-            green "  Generated .env with random JWT secret"
+            # Replace the sample values: the API refuses to start with them.
+            sed -i.bak \
+                -e "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" \
+                -e "s|^ADMIN_PASSWORD=.*|ADMIN_PASSWORD=$(openssl rand -hex 16)|" \
+                "${ROOT}/deployments/.env"
+            rm -f "${ROOT}/deployments/.env.bak"
+            green "  Generated .env with a random JWT secret and admin password (see ADMIN_PASSWORD in it)"
         else
             red "  No .env or .env.example found in deployments/"
             exit 1
@@ -90,6 +93,29 @@ cmd_down() {
     green "  Stopped"
 }
 
+# Create paqtra-secrets with random values, keeping one that is already usable.
+# Missing values and the sample values once published in this repository
+# (REPLACE_WITH_..., change-me-...) are replaced; the API refuses those.
+ensure_secrets() {
+    local key value usable=true
+    for key in jwt-secret admin-password proxy-secret; do
+        value=$(kubectl -n "${K8S_NS}" get secret paqtra-secrets -o "jsonpath={.data.${key}}" 2>/dev/null | base64 -d 2>/dev/null || true)
+        case "${value}" in ""|REPLACE_*|change-me*) usable=false ;; esac
+    done
+    if [ "${usable}" = true ]; then
+        green "Keeping the existing paqtra-secrets"
+        return
+    fi
+    kubectl -n "${K8S_NS}" create secret generic paqtra-secrets \
+        --from-literal=jwt-secret="$(openssl rand -hex 32)" \
+        --from-literal=admin-username=admin \
+        --from-literal=admin-password="$(openssl rand -hex 16)" \
+        --from-literal=proxy-secret="$(openssl rand -hex 32)" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    green "paqtra-secrets generated. Read the admin password with:"
+    green "  kubectl -n ${K8S_NS} get secret paqtra-secrets -o jsonpath='{.data.admin-password}' | base64 -d"
+}
+
 # ─── Kubernetes Deploy ──────────────────────────────────────────────────
 cmd_k8s() {
     bold "Deploying to Kubernetes (namespace: ${K8S_NS})..."
@@ -97,15 +123,9 @@ cmd_k8s() {
     # Create namespace if missing
     kubectl create namespace "${K8S_NS}" --dry-run=client -o yaml | kubectl apply -f -
 
-    # Generate JWT secret dynamically instead of applying hardcoded secrets.yaml
-    local jwt_secret
-    jwt_secret=$(openssl rand -base64 48)
-    kubectl -n "${K8S_NS}" create secret generic paqtra-secrets \
-        --from-literal=jwt-secret="${jwt_secret}" \
-        --dry-run=client -o yaml | kubectl apply -f -
-    green "  JWT secret generated and applied"
+    ensure_secrets
 
-    # Apply manifests in order (skip secrets.yaml — generated above)
+    # Apply manifests in order
     local k8s_dir="${ROOT}/deployments/k8s"
     for f in configmap.yaml rbac.yaml backend-deployment.yaml frontend-deployment.yaml ingress.yaml; do
         if [ -f "${k8s_dir}/${f}" ]; then

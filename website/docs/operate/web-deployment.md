@@ -86,8 +86,12 @@ host: paqtra.your-domain.com
 # Create namespace (if not exists)
 kubectl create namespace cilium-system
 
-# Deploy secrets (IMPORTANT: Change JWT secret!)
-kubectl apply -f deployments/k8s/secrets.yaml
+# Create the secrets with random values (no secrets file is shipped)
+kubectl -n cilium-system create secret generic paqtra-secrets \
+  --from-literal=jwt-secret="$(openssl rand -hex 32)" \
+  --from-literal=admin-username=admin \
+  --from-literal=admin-password="$(openssl rand -hex 16)" \
+  --from-literal=proxy-secret="$(openssl rand -hex 32)"
 
 # Deploy configuration
 kubectl apply -f deployments/k8s/configmap.yaml
@@ -166,7 +170,8 @@ helm install paqtra ./chart -n paqtra --create-namespace
 **Backend (API)**:
 - `PAQTRA_HOST`: Bind address (default: 0.0.0.0)
 - `PAQTRA_PORT`: Server port (default: 9191)
-- `JWT_SECRET`: JWT signing secret (change in production!)
+- `JWT_SECRET`: JWT signing secret, 32 characters or more. The API refuses the sample values (`REPLACE_...`, `change-me...`) here and in `ADMIN_PASSWORD` and `API_KEY`.
+- `PAQTRA_PROXY_SECRET`: shared with the UI proxy (set the same value on both). Only requests carrying it may name the client address in `X-Real-IP`, used for rate limits and login lockout. Unset, the API uses the connecting address. The chart sets it.
 - `HUBBLE_ADDRESS`: Hubble Relay address (`host:port`, plaintext gRPC; in-cluster this is the `hubble-relay` service)
 - `HUBBLE_MODE`: Helm chart defaults to `grpc` (Observer API only). `auto` reads flows over gRPC and uses the `hubble` CLI only if gRPC fails and the binary is installed; `cli` only uses the binary. No `hubble` binary is needed for `grpc`.
 - `PROMETHEUS_URL`: Prometheus base URL (optional; chart value `api.env.prometheusUrl`). Enables `/api/v1/hubble/metrics` and `/api/v1/cilium/metrics`; without it they answer `available: false`. Hubble series exist only for the metrics listed in Cilium's `hubble.metrics.enabled`.
@@ -181,13 +186,13 @@ helm install paqtra ./chart -n paqtra --create-namespace
 **IMPORTANT**: Change default secrets in production!
 
 ```bash
-# Generate secure JWT secret
-JWT_SECRET=$(openssl rand -base64 64)
-
-# Create Kubernetes secret
+# The Helm chart generates all secrets. For the plain manifests:
 kubectl create secret generic paqtra-secrets \
   --namespace cilium-system \
-  --from-literal=jwt-secret="${JWT_SECRET}"
+  --from-literal=jwt-secret="$(openssl rand -hex 32)" \
+  --from-literal=admin-username=admin \
+  --from-literal=admin-password="$(openssl rand -hex 16)" \
+  --from-literal=proxy-secret="$(openssl rand -hex 32)"
 ```
 
 ### Built-in self-signed certificate

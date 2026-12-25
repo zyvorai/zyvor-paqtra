@@ -29,6 +29,12 @@ spec:
         env:
         - name: API_URL
           value: "http://paqtra-api:9191"
+        - name: PAQTRA_PROXY_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: paqtra-secrets
+              key: proxy-secret
+              optional: true
         resources:
           requests:
             memory: "128Mi"
