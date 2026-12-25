@@ -8,7 +8,7 @@ Prerequisites: a Kubernetes cluster and a kube-context. Cilium with Hubble Relay
 
 ```bash
 # Install the CLI (downloads, verifies and installs the latest release)
-curl -fsSL https://raw.githubusercontent.com/zyvorai/paqtra/main/install.sh | sh   # or: brew install zyvorai/tap/paqtra
+curl -fsSL https://raw.githubusercontent.com/zyvorai/paqtra/main/install.sh | sh
 
 # Install Paqtra into the current kube-context (the Helm chart is built in)
 paqtra install            # add --with-cilium if the cluster has no Cilium yet

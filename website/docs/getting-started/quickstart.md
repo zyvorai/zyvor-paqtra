@@ -13,7 +13,6 @@ You need a Kubernetes cluster, a kube-context, and Cilium with Hubble Relay
 ```bash
 # Install the CLI: downloads, verifies (sha256, and cosign if present) and installs
 curl -fsSL https://raw.githubusercontent.com/zyvorai/paqtra/main/install.sh | sh
-# or: brew install zyvorai/tap/paqtra
 
 paqtra install            # the Helm chart is built in; add --with-cilium if needed
 paqtra status --wait      # exits 0 only when everything is healthy

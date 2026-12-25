@@ -12,9 +12,6 @@ curl -fsSL https://raw.githubusercontent.com/zyvorai/paqtra/main/install.sh | sh
 
 # a specific version, or somewhere other than /usr/local/bin
 curl -fsSL https://raw.githubusercontent.com/zyvorai/paqtra/main/install.sh | sh -s -- --version 2.2.0 --install-dir ~/.local/bin
-
-# Homebrew
-brew install zyvorai/tap/paqtra
 ```
 
 `install.sh` checks the download against the release's `sha256sums.txt` and
