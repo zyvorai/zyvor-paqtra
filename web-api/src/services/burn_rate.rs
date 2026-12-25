@@ -105,7 +105,7 @@ fn window(buckets: &[TimelineBucket], now: i64, secs: i64, budget_ratio: f64) ->
         }
     }
     let judged = fwd.saturating_add(drop);
-    let error_ratio = (judged > 0).then(|| drop as f64 / judged as f64);
+    let error_ratio = (judged > 0).then_some(drop as f64 / judged as f64);
     let burn_rate = error_ratio
         .map(|r| r / budget_ratio)
         .filter(|b| b.is_finite());

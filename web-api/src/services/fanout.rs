@@ -132,7 +132,7 @@ pub fn analyse(
             continue;
         }
         let judged = a.forwarded.saturating_add(a.dropped);
-        let ratio = (judged > 0).then(|| a.dropped as f64 / judged as f64);
+        let ratio = (judged > 0).then_some(a.dropped as f64 / judged as f64);
         // First names in order: deterministic evidence, bounded.
         let sample: Vec<String> = a.ports.keys().take(SAMPLE).cloned().collect();
         out.push(Source {
