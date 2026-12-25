@@ -10,6 +10,29 @@ The latest 20 entries. The full history is in [CHANGELOG.md](https://github.com/
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-25
+
+### Upgrade notes
+
+- **Cilium 1.17 or newer is required** (see Changed).
+- **The API no longer starts with the published sample secrets** (`REPLACE_...`, `change-me...`) in `JWT_SECRET`, `ADMIN_PASSWORD` or `API_KEY`. If you applied `deployments/k8s/secrets.yaml` or copied an `.env.example`, set random values before upgrading, and treat the old ones as public: anyone could have signed in with them.
+- **`AUTH_DISABLED=true` now needs `ENVIRONMENT=development` or `test`.** An unset `ENVIRONMENT` is refused.
+- **Automation that called drain, uncordon, remediate, template apply, packet capture or replay now receives `501`.** None of these ever did anything. If a runbook relied on Paqtra to drain a node or block traffic, it did not: check those nodes and namespaces.
+- **RBAC changes.** `helm upgrade` creates the agent ServiceAccount and its `list pods` ClusterRole, and a `pods/exec` Role and RoleBinding in `kube-system`, so whoever upgrades needs permission to create them. Custom bindings to the API ServiceAccount no longer cover the agent.
+- Upgrade the chart and images together. The login lockout sees browser addresses only when both the 2.3.1 UI and API share `PAQTRA_PROXY_SECRET` (the chart does this).
+
+### Security
+
+- **The node agent has its own ServiceAccount.** It shared the API's, so every node held a token with cluster-wide `pods/exec` and Cilium policy write. The agent may now only list pods, and mounts no token when it needs none.
+- **`pods/exec` is limited to `kube-system`**, the only namespace the API execs into.
+- **No public default credentials.** `deployments/k8s/secrets.yaml` is removed, the deploy scripts generate random secrets, and the API refuses the sample values.
+- **Login lockout and rate limits are per browser behind the UI proxy.** All UI users shared the proxy's address, so ten bad passwords locked everyone out. `X-Real-IP` is believed only with the proxy's shared secret (`PAQTRA_PROXY_SECRET`, chart value `auth.proxySecret`), so a client cannot choose its address.
+- `AUTH_DISABLED=true` is refused when `ENVIRONMENT` is unset.
+
+### Removed
+
+- **Actions that reported success without doing anything** now answer `501 not_implemented` and write no audit entry: node drain and uncordon, anomaly remediation, policy template apply, packet capture, and flow replay recording. The Packet Capture and Replay views and the Drain, Uncordon and template Apply buttons are gone; Node Drain is now the read-only Node Scheduling view. Audit entries these actions wrote earlier do not mean anything was changed.
+
 ### Fixed
 
 - **API liveness probe uses `/ready`.** `/health` reads the flow database, so on a saturated disk it could exceed the probe timeout and Kubernetes would restart the API repeatedly.

@@ -23,6 +23,10 @@ pub struct Config {
     pub admin_password: String,
     /// Optional API key; when set, accepted as an alternate password for admin.
     pub api_key: String,
+    /// Secret a trusted reverse proxy (the UI nginx) sends in
+    /// `X-Paqtra-Proxy-Secret`. Only then is its `X-Real-IP` believed as the
+    /// client address. Read from PAQTRA_PROXY_SECRET; empty trusts no proxy.
+    pub proxy_secret: String,
     /// Directory containing the built web UI static files (index.html, assets/, etc.)
     pub ui_dist_dir: Option<String>,
     /// Optional Prometheus server URL for querying real metrics (e.g. latency percentiles).
@@ -85,6 +89,28 @@ impl HubbleMode {
     }
 }
 
+/// Shortest accepted PAQTRA_PROXY_SECRET.
+const MIN_PROXY_SECRET_LEN: usize = 16;
+
+/// Whether `value` is one of the sample values published in this repository
+/// (`REPLACE_WITH_...`, `change-me-...`), which anyone can read.
+pub fn is_placeholder_secret(value: &str) -> bool {
+    let v = value.trim().to_ascii_lowercase();
+    ["replace_", "change-me", "changeme", "your-secret-key"]
+        .iter()
+        .any(|prefix| v.starts_with(prefix))
+}
+
+fn refuse_placeholder(name: &str, value: &str) -> anyhow::Result<()> {
+    if is_placeholder_secret(value) {
+        anyhow::bail!(
+            "{name} is still a published sample value. Set it to a random secret, \
+             for example the output of `openssl rand -base64 36`."
+        );
+    }
+    Ok(())
+}
+
 impl Config {
     pub fn load() -> anyhow::Result<Self> {
         // Only load .env file in non-production environments
@@ -99,6 +125,8 @@ impl Config {
             )
         })?;
 
+        refuse_placeholder("JWT_SECRET", &jwt_secret)?;
+
         if jwt_secret.len() < 32 {
             anyhow::bail!(
                 "JWT_SECRET must be at least 32 characters long for security. \
@@ -110,7 +138,7 @@ impl Config {
         let auth_disabled = env::var("AUTH_DISABLED").unwrap_or_default() == "true";
         if auth_disabled {
             let environment = env::var("ENVIRONMENT").unwrap_or_default();
-            if environment != "development" && environment != "test" && !environment.is_empty() {
+            if environment != "development" && environment != "test" {
                 tracing::error!(
                     "FATAL: AUTH_DISABLED=true is set but ENVIRONMENT='{}' is not 'development' or 'test'. \
                      Refusing to start with authentication disabled in this environment.",
@@ -126,6 +154,22 @@ impl Config {
                 "!!! AUTH_DISABLED=true — authentication is completely bypassed !!! \
                  This is only safe in development/test environments."
             );
+        }
+
+        for name in ["ADMIN_PASSWORD", "API_KEY"] {
+            if !auth_disabled {
+                refuse_placeholder(name, &env::var(name).unwrap_or_default())?;
+            }
+        }
+
+        let proxy_secret = env::var("PAQTRA_PROXY_SECRET").unwrap_or_default();
+        if !proxy_secret.is_empty() {
+            refuse_placeholder("PAQTRA_PROXY_SECRET", &proxy_secret)?;
+            if proxy_secret.len() < MIN_PROXY_SECRET_LEN {
+                anyhow::bail!(
+                    "PAQTRA_PROXY_SECRET must be at least {MIN_PROXY_SECRET_LEN} characters long"
+                );
+            }
         }
 
         let hubble_address =
@@ -202,6 +246,7 @@ impl Config {
             admin_username,
             admin_password,
             api_key,
+            proxy_secret,
             ui_dist_dir: env::var("UI_DIST_DIR").ok(),
             prometheus_url: env::var("PROMETHEUS_URL").ok(),
             hubble_addresses,

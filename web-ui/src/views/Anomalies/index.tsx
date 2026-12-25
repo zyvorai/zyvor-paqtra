@@ -56,7 +56,7 @@ export default function Anomalies() {
       <Card span={3}>
         <Eyebrow>ANOMALIES</Eyebrow>
         <h3>Behavior that stands out</h3>
-        <p>Review-only remediations — Paqtra does not auto-enforce.</p>
+        <p>Review only — Paqtra reports anomalies and remediates nothing.</p>
         <Toolbar>
           <button type="button" className="btn-refresh" onClick={() => void load()}>
             Refresh

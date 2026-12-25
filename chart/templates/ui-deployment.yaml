@@ -13,6 +13,8 @@ spec:
       {{- include "paqtra.ui.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
       labels:
         {{- include "paqtra.ui.selectorLabels" . | nindent 8 }}
     spec:
@@ -64,6 +66,13 @@ spec:
               value: {{ printf "%s-api:%v" (include "paqtra.fullname" .) .Values.api.service.port | quote }}
             - name: API_SCHEME
               value: "http"
+            # The UI proxy sends this with X-Real-IP so the API can rate-limit and
+            # lock out by the browser's address instead of the proxy's.
+            - name: PAQTRA_PROXY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "paqtra.fullname" . }}-secret
+                  key: PAQTRA_PROXY_SECRET
             {{- if .Values.tls.enabled }}
             - name: TLS_CERT_PATH
               value: /certs/tls.crt

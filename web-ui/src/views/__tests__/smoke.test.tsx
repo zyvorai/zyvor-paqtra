@@ -31,6 +31,8 @@ vi.mock('../../services/api', () => {
     fetchPolicies: vi.fn().mockResolvedValue({ data: { policies: [] } }),
     generateAutopolicy: emptyPost,
     fetchNodes: vi.fn().mockResolvedValue({ data: { nodes: [] } }),
+    fetchNodeDrainStatus: vi.fn().mockResolvedValue({ data: { nodes: [{ node: 'n1', status: 'cordoned', cordon: true, pods_evicted: 0, pods_remaining: 1, started_at: '' }] } }),
+    fetchPolicyTemplates: vi.fn().mockResolvedValue({ data: { templates: [{ id: 'tpl-001', name: 'Default Deny All', category: 'security', description: 'd', tags: [], yaml: 'y' }] } }),
     fetchEndpoints: vi.fn().mockResolvedValue({ data: { endpoints: [] } }),
     fetchAnomalies: vi.fn().mockResolvedValue({ data: { anomalies: [] } }),
     fetchFrameworks: vi.fn().mockResolvedValue({ data: { frameworks: [] } }),
@@ -54,7 +56,6 @@ vi.mock('../../services/api', () => {
     fetchMetricsSummary: vi.fn().mockResolvedValue({ data: {} }),
     fetchDnsQueries: vi.fn().mockResolvedValue({ data: { queries: [] } }),
     fetchDnsStats: vi.fn().mockResolvedValue({ data: {} }),
-    fetchCaptureSessions: vi.fn().mockResolvedValue({ data: { sessions: [] } }),
     fetchLatencyAnalysis: vi.fn().mockResolvedValue({ data: { services: [] } }),
     fetchEbpfConntrack: vi.fn().mockResolvedValue({ data: { entries: [], total: 0 } }),
     fetchRealEbpfPrograms: vi.fn().mockResolvedValue({ data: { programs: [], total: 0 } }),
@@ -90,7 +91,6 @@ const cases: { name: string; path: string; needle: RegExp }[] = [
   { name: 'Topology', path: '../Topology', needle: /TOPOLOGY/i },
   { name: 'ServiceMap', path: '../ServiceMap', needle: /SERVICE MAP/i },
   { name: 'DnsMonitor', path: '../DnsMonitor', needle: /DNS PULSE/i },
-  { name: 'PacketCapture', path: '../PacketCapture', needle: /CAPTURE/i },
   { name: 'ClusterHealth', path: '../ClusterHealth', needle: /HEALTH PULSE/i },
   { name: 'DropDashboard', path: '../DropDashboard', needle: /DROP PULSE/i },
   { name: 'RootCause', path: '../RootCause', needle: /ROOT CAUSE/i },
@@ -108,5 +108,19 @@ describe.each(cases)('$name view', ({ path, needle }) => {
     const mod = await import(/* @vite-ignore */ path);
     renderView(mod.default);
     expect(screen.getAllByText(needle).length).toBeGreaterThan(0);
+  });
+});
+
+describe('views of features that are not built', () => {
+  it('Node Scheduling offers no drain or uncordon button', async () => {
+    renderView((await import('../NodeDrain')).default);
+    expect(await screen.findByText('n1')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /drain|uncordon/i })).toBeNull();
+  });
+
+  it('Policy Templates offers no apply button', async () => {
+    renderView((await import('../PolicyTemplates')).default);
+    expect(await screen.findByText('Default Deny All')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /apply/i })).toBeNull();
   });
 });

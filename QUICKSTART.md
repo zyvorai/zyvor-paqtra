@@ -82,9 +82,10 @@ make docker-down
 # Terminal 1 - build and run the API
 cd web-api
 cargo build --release
-JWT_SECRET=change-me-to-a-real-secret-at-least-32-chars \
-ADMIN_PASSWORD=change-me-to-a-strong-password \
-  cargo run --release
+export JWT_SECRET=$(openssl rand -hex 32)
+export ADMIN_PASSWORD=$(openssl rand -hex 16)
+echo "admin password: $ADMIN_PASSWORD"
+cargo run --release
 
 # Terminal 2 - build and run the UI
 cd web-ui
@@ -106,15 +107,17 @@ make build-all    # Production build of everything
 
 ## Kubernetes Deployment
 
-Production-ready manifests live in `deployments/k8s/`. The directory contains Deployments, Services, Ingress, RBAC, ConfigMap, and Secrets resources for the full stack (API, UI, Redis).
+Use the Helm chart. It generates the JWT secret, admin password and agent keys on first install and keeps them across upgrades:
 
 ```bash
-kubectl apply -f deployments/k8s/
+paqtra install                                  # CLI, chart built in
+helm install paqtra ./chart -n paqtra --create-namespace   # from a checkout
+kubectl -n paqtra get secret paqtra-secret -o jsonpath='{.data.ADMIN_PASSWORD}' | base64 -d
 ```
 
-Review and update `deployments/k8s/secrets.yaml` with your own JWT secret before applying.
+See [docs/cli.md](docs/cli.md).
 
-Or use the CLI, which has the chart built in: `paqtra install` (see [docs/cli.md](docs/cli.md)); from a checkout, `helm install paqtra ./chart`.
+The plain manifests in `deployments/k8s/` ship no secrets. `bash deployments/k8s/deploy.sh deploy` generates them; applying the files by hand requires creating the `paqtra-secrets` Secret first.
 
 ## Web UI Keyboard Shortcuts
 

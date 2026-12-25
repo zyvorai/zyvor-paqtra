@@ -179,23 +179,15 @@ pub async fn list_policy_templates(
 pub async fn apply_template(
     State(state): State<Arc<AppState>>,
     claims: Option<axum::Extension<crate::middleware::auth::Claims>>,
-    Path(id): Path<String>,
-) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
-    super::check_editor(&state, &claims)?;
+) -> (StatusCode, Json<serde_json::Value>) {
+    if let Err(refused) = super::check_editor(&state, &claims) {
+        return refused;
+    }
     track_request(&state, |_| {}).await;
-    emit_audit(
-        &state,
-        "template.apply",
-        &id,
-        "",
-        "Template applied",
-        &actor_from_claims(&claims),
-        "success",
+    super::not_implemented(
+        "Applying a policy template",
+        "Paqtra changes nothing in the cluster. Copy the template YAML, adapt it and apply it from the policy editor or with kubectl.",
     )
-    .await;
-    Ok(Json(
-        serde_json::json!({ "id": id, "status": "applied", "message": "Template applied successfully" }),
-    ))
 }
 
 // ── Diagnostics ─────────────────────────────────────────────
@@ -717,88 +709,42 @@ pub async fn service_map(State(state): State<Arc<AppState>>) -> Json<serde_json:
 
 // ── Packet Capture ──────────────────────────────────────────
 
-const CAPTURES_PREFIX: &str = "cv:captures:";
-
 pub async fn list_capture_sessions(
     State(state): State<Arc<AppState>>,
-    Query(params): Query<PaginationQuery>,
-) -> Json<serde_json::Value> {
+) -> (StatusCode, Json<serde_json::Value>) {
     track_request(&state, |_| {}).await;
-    let items = state
-        .cache
-        .list_values(CAPTURES_PREFIX)
-        .await
-        .unwrap_or_default();
-    Json(paginate_json(items, &params, "sessions"))
+    super::not_implemented(
+        "Packet capture",
+        "Paqtra does not capture packets. Use hubble observe or tcpdump on the node.",
+    )
 }
 
 pub async fn start_capture(
     State(state): State<Arc<AppState>>,
     claims: Option<axum::Extension<crate::middleware::auth::Claims>>,
-) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
-    super::check_editor(&state, &claims)?;
+) -> (StatusCode, Json<serde_json::Value>) {
+    if let Err(refused) = super::check_editor(&state, &claims) {
+        return refused;
+    }
     track_request(&state, |_| {}).await;
-
-    let id = format!(
-        "cap-{}",
-        uuid::Uuid::new_v4()
-            .to_string()
-            .split('-')
-            .next()
-            .unwrap_or("000")
-    );
-    let session = serde_json::json!({
-        "id": id,
-        "status": "capturing",
-        "started_at": chrono::Utc::now().to_rfc3339(),
-    });
-    let _ = state
-        .cache
-        .set_persistent(&format!("{}{}", CAPTURES_PREFIX, id), &session)
-        .await;
-    emit_audit(
-        &state,
-        "capture.start",
-        &id,
-        "",
-        "Capture started",
-        &actor_from_claims(&claims),
-        "success",
+    super::not_implemented(
+        "Packet capture",
+        "Paqtra does not capture packets. Use hubble observe or tcpdump on the node.",
     )
-    .await;
-
-    Ok(Json(
-        serde_json::json!({ "id": id, "status": "capturing", "message": "Capture started" }),
-    ))
 }
 
 pub async fn stop_capture(
     State(state): State<Arc<AppState>>,
     claims: Option<axum::Extension<crate::middleware::auth::Claims>>,
-    Path(id): Path<String>,
-) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
-    super::check_editor(&state, &claims)?;
-    track_request(&state, |_| {}).await;
-
-    let key = format!("{}{}", CAPTURES_PREFIX, id);
-    if let Ok(Some(mut session)) = state.cache.get::<serde_json::Value>(&key).await {
-        session["status"] = serde_json::json!("completed");
-        session["stopped_at"] = serde_json::json!(chrono::Utc::now().to_rfc3339());
-        let _ = state.cache.set_persistent(&key, &session).await;
+) -> (StatusCode, Json<serde_json::Value>) {
+    if let Err(refused) = super::check_editor(&state, &claims) {
+        return refused;
     }
-    emit_audit(
-        &state,
-        "capture.stop",
-        &id,
-        "",
-        "Capture stopped",
-        &actor_from_claims(&claims),
-        "success",
+    track_request(&state, |_| {}).await;
+    super::not_implemented(
+        "Packet capture",
+        "Paqtra does not capture packets. Use hubble observe or tcpdump on the node.",
     )
-    .await;
-    Ok(Json(
-        serde_json::json!({ "id": id, "status": "completed", "message": "Capture stopped" }),
-    ))
 }
 
 // ── DNS Monitor ─────────────────────────────────────────────

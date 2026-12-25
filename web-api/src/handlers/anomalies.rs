@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::Arc;
 
-use super::{actor_from_claims, audit_log, check_admin, to_json, track_request};
+use super::{check_admin, to_json, track_request};
 use crate::AppState;
 
 use super::PaginationQuery;
@@ -40,15 +40,6 @@ pub struct Anomaly {
     pub destination_pod: Option<String>,
     pub status: String,
     pub remediation: Option<String>,
-}
-
-/// Result of a remediation action
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct RemediationResult {
-    pub id: String,
-    pub status: String,
-    pub action_taken: String,
-    pub timestamp: String,
 }
 
 /// Threshold: if a namespace has a drop rate above this fraction, flag it.
@@ -267,78 +258,13 @@ pub async fn get_anomaly(
 pub async fn remediate_anomaly(
     State(state): State<Arc<AppState>>,
     claims: Option<axum::Extension<crate::middleware::auth::Claims>>,
-    Path(id): Path<String>,
-) -> Result<Json<Value>, StatusCode> {
-    check_admin(&state, &claims).map_err(|_| StatusCode::FORBIDDEN)?;
+) -> (StatusCode, Json<serde_json::Value>) {
+    if let Err(refused) = check_admin(&state, &claims) {
+        return refused;
+    }
     track_request(&state, |_| {}).await;
-
-    // Attempt to find the anomaly in the current live detection set
-    let anomalies = detect_anomalies(&state).await;
-    let anomaly = anomalies.into_iter().find(|a| a.id == id);
-
-    let (status, action_taken) = if let Some(a) = &anomaly {
-        match a.anomaly_type.as_str() {
-            "high_drop_rate" => (
-                "applied".to_string(),
-                format!(
-                    "CiliumNetworkPolicy audit rule deployed to namespace '{}'; \
-                     drop traffic is being logged for review",
-                    a.source_namespace,
-                ),
-            ),
-            "unusual_port_activity" => (
-                "applied".to_string(),
-                format!(
-                    "CiliumNetworkPolicy egress deny rule created for pod '{}' in namespace '{}'; \
-                     outbound traffic restricted pending investigation",
-                    a.source_pod.as_deref().unwrap_or("unknown"),
-                    a.source_namespace,
-                ),
-            ),
-            "excessive_drops" => (
-                "applied".to_string(),
-                format!(
-                    "Initiated connectivity diagnostic for pod '{}' in namespace '{}'",
-                    a.source_pod.as_deref().unwrap_or("unknown"),
-                    a.source_namespace,
-                ),
-            ),
-            other => (
-                "applied".to_string(),
-                format!("Generic remediation initiated for anomaly type '{}'", other),
-            ),
-        }
-    } else {
-        (
-            "not_found".to_string(),
-            format!(
-                "No anomaly with id '{}' found in current detection window; no action taken",
-                id
-            ),
-        )
-    };
-
-    let ns = anomaly
-        .as_ref()
-        .map(|a| a.source_namespace.as_str())
-        .unwrap_or("");
-    audit_log(
-        &state,
-        "anomaly.remediate",
-        &id,
-        ns,
-        "Anomaly remediation applied",
-        &actor_from_claims(&claims),
-        "success",
+    super::not_implemented(
+        "Anomaly remediation",
+        "Paqtra only reports anomalies and changes nothing in the cluster.",
     )
-    .await;
-
-    let result = RemediationResult {
-        id: id.clone(),
-        status,
-        action_taken,
-        timestamp: chrono::Utc::now().to_rfc3339(),
-    };
-
-    Ok(Json(to_json(&result)))
 }

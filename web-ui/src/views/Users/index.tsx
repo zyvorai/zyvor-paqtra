@@ -20,8 +20,8 @@ const parseNamespaces = (text: string): string[] => text.split(',').map((n) => n
 const scopeText = (u: AppUser): string =>
   u.role === 'admin' ? 'not limited (admin)' : u.namespaces.length === 0 ? 'all namespaces' : `limited to ${u.namespaces.join(', ')}`;
 const ROLE_HELP: Record<UserRole, string> = {
-  admin: 'Full access, including users, notification channels, exports, node drain, rollback and chaos.',
-  editor: 'Can work incidents, alerts, SLOs and network policies, run analysis and diagnostics, and capture packets. Cannot manage users or channels, or drain, roll back or export.',
+  admin: 'Full access, including users, notification channels, exports, rollback and chaos.',
+  editor: 'Can work incidents, alerts, SLOs and network policies, run analysis and diagnostics. Cannot manage users or channels, or roll back or export.',
   viewer: 'Read-only: can look at most things, change nothing.',
 };
 

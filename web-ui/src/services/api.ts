@@ -232,9 +232,6 @@ export interface Anomaly {
 export const fetchAnomalies = () =>
   api.get<{ anomalies: Anomaly[]; total: number }>('/anomalies');
 
-export const remediateAnomaly = (id: string) =>
-  api.post(`/anomalies/${id}/remediate`);
-
 // Flow history
 export interface HistoryFlow {
   id: string;
@@ -524,20 +521,6 @@ export interface K8sNode {
   [key: string]: unknown;
 }
 
-export interface ReplayRecording {
-  id: string;
-  name: string;
-  namespace: string;
-  start_time: string;
-  end_time: string;
-  flow_count: number;
-  status: string;
-  size: number;
-
-  size_bytes?: number;
-  [key: string]: unknown;
-}
-
 export interface HealerProblem {
   id: string;
   type: string;
@@ -800,22 +783,6 @@ export interface ServiceEdge {
   error_rate: number;
   flow_count?: number;
   dropped_count?: number;
-  [key: string]: unknown;
-}
-
-export interface CaptureSession {
-  id: string;
-  name: string;
-  target_pod: string;
-  namespace: string;
-  interface_name: string;
-  filter: string;
-  status: string;
-  packet_count: number;
-  size: number;
-  started_at: string;
-
-  size_bytes?: number;
   [key: string]: unknown;
 }
 
@@ -1235,12 +1202,6 @@ export const fetchEndpoints = () => api.get<{ endpoints: CiliumEndpoint[] }>('/e
 // Nodes
 export const fetchNodes = () => api.get<{ nodes: K8sNode[] }>('/nodes');
 
-// Replay / Recordings
-export const fetchRecordings = () => api.get<{ recordings: ReplayRecording[] }>('/modules/replay/recordings');
-export const startRecording = (body: unknown) => api.post('/modules/replay/start', body);
-export const stopRecording = (id: string) => api.post(`/modules/replay/${id}/stop`);
-export const fetchRecordingFlows = (id: string) => api.get(`/modules/replay/${id}/flows`);
-
 // Healer
 export const fetchHealerProblems = () => api.get<{ problems: HealerProblem[] }>('/modules/healer/problems');
 export const applyHealerFix = (id: string) => api.post(`/modules/healer/${id}/fix`);
@@ -1276,7 +1237,6 @@ export const fetchHostInfo = () => api.get<HostInfo>('/host/info');
 
 // Policy Templates
 export const fetchPolicyTemplates = () => api.get<{ templates: PolicyTemplate[] }>('/policies/templates');
-export const applyTemplate = (id: string, _body?: unknown) => api.post(`/policies/templates/${id}/apply`);
 
 // Diagnostics
 export const runDiagnostics = () => api.post<{ tests: DiagnosticTest[] }>('/diagnostics/run');
@@ -1408,11 +1368,6 @@ export const deleteSilence = (id: string) => api.delete(`/alerts/silences/${id}`
 // Service Map
 export const fetchServiceMap = () => api.get<{ nodes: ServiceNode[]; edges: ServiceEdge[] }>('/servicemap');
 
-// Packet Capture
-export const fetchCaptureSessions = () => api.get<{ sessions: CaptureSession[] }>('/modules/capture/sessions');
-export const startCapture = (body: unknown) => api.post('/modules/capture/start', body);
-export const stopCapture = (id: string) => api.post(`/modules/capture/${id}/stop`);
-
 // DNS
 export const fetchDnsQueries = (params?: { namespace?: string; query_name?: string }) =>
   api.get<{ queries: DnsQuery[] }>('/dns/queries', { params });
@@ -1543,10 +1498,8 @@ export const fetchFlowStore = () => api.get('/flows/store');
 export const purgeFlowStore = (body?: { namespace?: string; older_than_days?: number }) =>
   api.post('/flows/store/purge', body ?? {});
 
-// Node Drain
+// Node scheduling status (read-only)
 export const fetchNodeDrainStatus = () => api.get<{ nodes: NodeDrainStatus[] }>('/nodes/drain');
-export const drainNode = (node: string) => api.post('/nodes/drain', { node });
-export const uncordonNode = (node: string) => api.post('/nodes/uncordon', { node });
 
 // Pod Security
 export const fetchPodSecurity = () => api.get<{ reports: PodSecurityReport[] }>('/security/pods');

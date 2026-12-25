@@ -184,14 +184,14 @@ Toggle persisted in localStorage.
 | POST | `/api/v1/policies/simulate` | Simulate policy impact |
 | POST | `/api/v1/policies/validate` | Validate YAML |
 | GET | `/api/v1/policies/templates` | Policy templates |
-| POST | `/api/v1/policies/templates/{id}/apply` | Apply template |
+| POST | `/api/v1/policies/templates/{id}/apply` | Apply template (not implemented, returns 501) |
 
 ### Security
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/api/v1/anomalies` | Detected anomalies |
 | GET | `/api/v1/anomalies/{id}` | Anomaly detail |
-| POST | `/api/v1/anomalies/{id}/remediate` | Remediate anomaly |
+| POST | `/api/v1/anomalies/{id}/remediate` | Remediate anomaly (not implemented, returns 501) |
 | GET | `/api/v1/compliance/frameworks` | Compliance frameworks |
 | POST | `/api/v1/compliance/audit` | Run compliance audit |
 | GET | `/api/v1/security/posture` | Security posture overview |
@@ -206,9 +206,9 @@ Toggle persisted in localStorage.
 | GET | `/api/v1/modules/chaos/experiments` | Chaos experiments |
 | POST | `/api/v1/modules/chaos/run` | Run experiment |
 | GET | `/api/v1/modules/canary/{id}` | Canary deployment status |
-| GET | `/api/v1/modules/replay/recordings` | Flow recordings |
-| POST | `/api/v1/modules/replay/start` | Start recording |
-| POST | `/api/v1/modules/replay/{id}/stop` | Stop recording |
+| GET | `/api/v1/modules/replay/recordings` | Flow recordings (not implemented, returns 501) |
+| POST | `/api/v1/modules/replay/start` | Start recording (not implemented, returns 501) |
+| POST | `/api/v1/modules/replay/{id}/stop` | Stop recording (not implemented, returns 501) |
 | GET | `/api/v1/modules/healer/problems` | Detected problems |
 | POST | `/api/v1/modules/healer/{id}/fix` | Apply fix |
 | GET | `/api/v1/modules/rootcause/drops` | Drop analysis |
@@ -217,9 +217,9 @@ Toggle persisted in localStorage.
 | POST | `/api/v1/modules/multicluster/{name}/sync` | Sync cluster |
 | GET | `/api/v1/modules/ebpf/programs` | eBPF programs |
 | GET | `/api/v1/modules/ebpf/maps` | eBPF maps |
-| GET | `/api/v1/modules/capture/sessions` | Packet captures |
-| POST | `/api/v1/modules/capture/start` | Start capture |
-| POST | `/api/v1/modules/capture/{id}/stop` | Stop capture |
+| GET | `/api/v1/modules/capture/sessions` | Packet captures (not implemented, returns 501) |
+| POST | `/api/v1/modules/capture/start` | Start capture (not implemented, returns 501) |
+| POST | `/api/v1/modules/capture/{id}/stop` | Stop capture (not implemented, returns 501) |
 | GET | `/api/v1/modules/mirror/rules` | Mirror rules |
 | POST | `/api/v1/modules/mirror/rules` | Create mirror rule |
 | DELETE | `/api/v1/modules/mirror/rules/{id}` | Delete mirror rule |
@@ -277,9 +277,9 @@ Toggle persisted in localStorage.
 | GET | `/api/v1/incidents` | Incidents |
 | GET | `/api/v1/changes` | Change log |
 | POST | `/api/v1/changes/{id}/rollback` | Rollback change |
-| GET | `/api/v1/nodes/drain/status` | Node drain status |
-| POST | `/api/v1/nodes/drain` | Drain node |
-| POST | `/api/v1/nodes/uncordon` | Uncordon node |
+| GET | `/api/v1/nodes/drain/status` | Node scheduling status (read-only) |
+| POST | `/api/v1/nodes/drain` | Drain node (not implemented, returns 501) |
+| POST | `/api/v1/nodes/uncordon` | Uncordon node (not implemented, returns 501) |
 | GET | `/api/v1/flows/exports` | Flow exports |
 | POST | `/api/v1/flows/exports` | Create export |
 | DELETE | `/api/v1/flows/exports/{id}` | Delete export |

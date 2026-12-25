@@ -45,6 +45,7 @@ fn clear_config_env() {
         std::env::remove_var("ADMIN_USERNAME");
         std::env::remove_var("ADMIN_PASSWORD");
         std::env::remove_var("API_KEY");
+        std::env::remove_var("PAQTRA_PROXY_SECRET");
         std::env::remove_var("UI_DIST_DIR");
         std::env::remove_var("PROMETHEUS_URL");
         std::env::remove_var("ENVIRONMENT");
@@ -136,6 +137,61 @@ fn test_config_defaults() {
     );
 
     clear_config_env();
+}
+
+/// Load with a valid base configuration plus `vars`, returning the error text.
+fn load_error(vars: &[(&str, &str)]) -> Option<String> {
+    clear_config_env();
+    unsafe {
+        std::env::set_var("JWT_SECRET", "A".repeat(40));
+        std::env::set_var("ADMIN_PASSWORD", "test-admin-pass-ok");
+        for (name, value) in vars {
+            std::env::set_var(name, value);
+        }
+    }
+    let error = Config::load().err().map(|e| e.to_string());
+    clear_config_env();
+    error
+}
+
+/// The sample values published in this repository must never start a server.
+#[test]
+fn test_config_refuses_published_sample_secrets() {
+    let _lock = ENV_MUTEX.lock().unwrap();
+
+    for (name, value) in [
+        ("JWT_SECRET", "REPLACE_WITH_RANDOM_64_CHAR_SECRET"),
+        ("JWT_SECRET", "change-me-to-a-real-secret-at-least-32-chars"),
+        ("JWT_SECRET", "your-secret-key-at-least-32-characters-long"),
+        (
+            "ADMIN_PASSWORD",
+            "REPLACE_WITH_STRONG_PASSWORD_MIN_12_CHARS",
+        ),
+        ("ADMIN_PASSWORD", "change-me-to-a-strong-password"),
+        ("API_KEY", "Change-Me"),
+        ("PAQTRA_PROXY_SECRET", "change-me-proxy-secret"),
+    ] {
+        let error = load_error(&[(name, value)]).unwrap_or_default();
+        assert!(error.contains(name), "{name}={value}: {error}");
+        assert!(error.contains("sample value"), "{name}={value}: {error}");
+    }
+    assert!(load_error(&[("PAQTRA_PROXY_SECRET", "short")]).is_some());
+    assert!(load_error(&[("PAQTRA_PROXY_SECRET", "0123456789abcdef")]).is_none());
+}
+
+#[test]
+fn test_config_auth_disabled_needs_a_development_environment() {
+    let _lock = ENV_MUTEX.lock().unwrap();
+
+    assert!(load_error(&[("AUTH_DISABLED", "true")]).is_some());
+    for environment in ["", "production", "staging"] {
+        let vars = [("AUTH_DISABLED", "true"), ("ENVIRONMENT", environment)];
+        assert!(load_error(&vars).is_some(), "ENVIRONMENT='{environment}'");
+    }
+    for environment in ["development", "test"] {
+        let vars = [("AUTH_DISABLED", "true"), ("ENVIRONMENT", environment)];
+        assert_eq!(load_error(&vars), None, "ENVIRONMENT='{environment}'");
+    }
 }
 
 /// Comma-separated HUBBLE_ADDRESSES env var parses into a cluster list.

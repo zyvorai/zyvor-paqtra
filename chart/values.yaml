@@ -159,6 +159,12 @@ agent:
     tag: ""  # defaults to appVersion
     pullPolicy: IfNotPresent
   port: 9192
+  # The agent's own service account: it may only list pods, never the API's
+  # permissions. No token is mounted when metrics need no pod information.
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
   # Metrics keep agent.metrics.bufferSeconds of per-second samples in memory:
   # ~20k series (100+ pods with per-container cgroups) settle near 250Mi and
   # ~300m CPU; a 200m limit throttles collection and the sender falls behind.
@@ -260,6 +266,10 @@ auth:
   # Shared by the API and agents for metric ingest. Empty → auto-generated
   # once and kept across upgrades.
   agentKey: ""
+  # Shared by the UI proxy and the API so the API believes the proxy's
+  # X-Real-IP (rate limits and login lockout per browser). Empty → auto-generated
+  # once and kept across upgrades. Use letters and digits, 16 or more.
+  proxySecret: ""
 
 # -- Monitoring configuration
 monitoring:
@@ -279,5 +289,6 @@ monitoring:
 # -- RBAC configuration
 rbac:
   create: true
+  # pods/exec is granted by a Role in kube-system, not by the ClusterRole.
   # -- Additional rules to add to the ClusterRole
   additionalRules: []

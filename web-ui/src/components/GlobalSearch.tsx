@@ -49,8 +49,6 @@ const ALL_RESULTS: SearchResult[] = [
   // Operations
   { label: 'Chaos Engineering', path: '/chaos', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
   { label: 'Canary Deployments', path: '/canary', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
-  { label: 'Flow Replay', path: '/replay', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
-  { label: 'Packet Capture', path: '/capture', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
   { label: 'Multi-Cluster', path: '/multicluster', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
   { label: 'Cluster Mesh', path: '/clustermesh', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
   { label: 'BGP Peering', path: '/bgp', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
@@ -82,7 +80,7 @@ const ALL_RESULTS: SearchResult[] = [
   { label: 'SLO Dashboard', path: '/slo', category: 'Observability', icon: <Zap className="w-4 h-4" /> },
   { label: 'Incident Timeline', path: '/incidents', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
   { label: 'Change Log', path: '/changelog', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
-  { label: 'Node Drain', path: '/node-drain', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
+  { label: 'Node Scheduling', path: '/node-drain', category: 'Operations', icon: <Zap className="w-4 h-4" /> },
   { label: 'Pod Security Standards', path: '/pod-security', category: 'Security', icon: <Shield className="w-4 h-4" /> },
   { label: 'Egress Gateway', path: '/egress', category: 'Networking', icon: <Network className="w-4 h-4" /> },
   { label: 'Service Mesh', path: '/service-mesh', category: 'Networking', icon: <Network className="w-4 h-4" /> },

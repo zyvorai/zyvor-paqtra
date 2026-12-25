@@ -23,7 +23,7 @@ Full capability list, dashboard pages, policy management, TUI and the stack diag
 | **Multi-cluster** | Cluster registration, health checks, policy sync, topology view |
 | **Networking** | Load balancer, ingress/egress, IPAM, encryption, BGP, ClusterMesh, WireGuard |
 | **Observability** | Service map, heatmap, DNS monitor, latency analysis, bandwidth, cost analytics |
-| **Operations** | Diagnostics, troubleshooter, packet capture sessions, SLOs, alerts, audit log, incidents |
+| **Operations** | Diagnostics, troubleshooter, SLOs, alerts, audit log, incidents |
 
 The dashboard includes real kernel eBPF data views powered by `bpftool`: conntrack tables, policy maps, IP cache, LB maps and drop analytics. These are read-only; see [docs/ebpf-integration.md](https://github.com/zyvorai/zyvor-paqtra/blob/main/docs/ebpf-integration.md).
 
@@ -69,7 +69,7 @@ Every view has auto-refresh (30 s, with a toggle), a data-freshness indicator, C
 |---------|-----|
 | **Create (YAML)** | Monaco editor with syntax highlighting and validation |
 | **Create (Visual)** | Form-based rule builder with live YAML preview |
-| **Create (Template)** | Pre-built policy templates library |
+| **Create (Template)** | Example policy YAML to copy and adapt |
 | **Create (ML)** | AutoPolicy engine learns traffic and generates policies |
 | **Edit / update** | Click the pencil icon, modify, apply |
 | **Delete** | Single or bulk (multi-select checkboxes) |

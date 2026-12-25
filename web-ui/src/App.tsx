@@ -26,7 +26,6 @@ const Canary = React.lazy(() => import('./views/Canary'));
 const Events = React.lazy(() => import('./views/Events'));
 const Endpoints = React.lazy(() => import('./views/Endpoints'));
 const Nodes = React.lazy(() => import('./views/Nodes'));
-const Replay = React.lazy(() => import('./views/Replay'));
 const Healer = React.lazy(() => import('./views/Healer'));
 const RootCause = React.lazy(() => import('./views/RootCause'));
 const MultiCluster = React.lazy(() => import('./views/MultiCluster'));
@@ -44,7 +43,6 @@ const Diagnostics = React.lazy(() => import('./views/Diagnostics'));
 const AuditLog = React.lazy(() => import('./views/AuditLog'));
 const Alerts = React.lazy(() => import('./views/Alerts'));
 const ServiceMap = React.lazy(() => import('./views/ServiceMap'));
-const PacketCapture = React.lazy(() => import('./views/PacketCapture'));
 const DnsMonitor = React.lazy(() => import('./views/DnsMonitor'));
 const Identities = React.lazy(() => import('./views/Identities'));
 const ClusterMesh = React.lazy(() => import('./views/ClusterMesh'));
@@ -144,7 +142,6 @@ const App: React.FC = () => {
                   <Route path="/events" element={<V><Events /></V>} />
                   <Route path="/endpoints" element={<V><Endpoints /></V>} />
                   <Route path="/nodes" element={<V><Nodes /></V>} />
-                  <Route path="/replay" element={<V><Replay /></V>} />
                   <Route path="/healer" element={<V><Healer /></V>} />
                   <Route path="/rootcause" element={<V><RootCause /></V>} />
                   <Route path="/multicluster" element={<V><MultiCluster /></V>} />
@@ -162,7 +159,6 @@ const App: React.FC = () => {
                   <Route path="/audit" element={<V><AuditLog /></V>} />
                   <Route path="/alerts" element={<V><Alerts /></V>} />
                   <Route path="/servicemap" element={<V><ServiceMap /></V>} />
-                  <Route path="/capture" element={<V><PacketCapture /></V>} />
                   <Route path="/dns" element={<V><DnsMonitor /></V>} />
                   <Route path="/identities" element={<V><Identities /></V>} />
                   <Route path="/clustermesh" element={<V><ClusterMesh /></V>} />

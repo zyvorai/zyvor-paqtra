@@ -68,6 +68,13 @@ spec:
                 secretKeyRef:
                   name: {{ include "paqtra.fullname" . }}-secret
                   key: API_KEY
+            # The UI proxy sends this with X-Real-IP so the API can rate-limit and
+            # lock out by the browser's address instead of the proxy's.
+            - name: PAQTRA_PROXY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "paqtra.fullname" . }}-secret
+                  key: PAQTRA_PROXY_SECRET
             # Agents authenticate metric batches with this shared key.
             - name: PAQTRA_AGENT_KEY
               valueFrom:

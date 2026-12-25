@@ -179,14 +179,14 @@ Full-featured React 19 web application with 64 views, 34 shared components, and 
 | Observability | 12 | Flows, topology, service map, heatmap, latency, DNS, bandwidth |
 | Security | 15 | Policies, policy editor (Monaco), anomalies, encryption, RBAC, compliance |
 | Intelligence | 7 | AutoPolicy ML, healer, root cause, diagnostics, forecasting, path investigation, declared connectivity |
-| Operations | 11 | Chaos engineering, canary, replay, packet capture, multi-cluster, eBPF, change log impact |
+| Operations | 11 | Chaos engineering, canary, multi-cluster, eBPF, change log impact |
 | eBPF Data | 5 | Conntrack table, policy map, IP cache, LB map, drop analytics |
 | Networking | 8 | Load balancer, ingress/egress, service mesh, IPAM, cost analytics |
 
 ### Policy Management
 - **Visual Rule Builder**: Form-based policy creation without writing YAML
 - **YAML Editor**: Monaco-powered editor with syntax highlighting and validation
-- **Template Library**: Pre-built policy templates for common use cases
+- **Template Library**: Example policy YAML to copy and adapt (there is no one-click apply)
 - **ML-Generated Policies**: AutoPolicy engine generates policies from observed traffic
 - **Full CRUD**: Create, edit/update, delete, and bulk delete operations
 - **YAML Injection Prevention**: `yaml_escape` helper sanitizes all user input

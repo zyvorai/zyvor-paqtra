@@ -160,7 +160,6 @@ export default function Settings() {
         <p>Netra keeps the top nav focused. These remain reachable by bookmark:</p>
         <div className="chips">
           <Link to="/chaos">Chaos</Link>
-          <Link to="/replay">Replay</Link>
           <Link to="/healer">Healer</Link>
           <Link to="/bgp">BGP</Link>
           <Link to="/ipam">IPAM</Link>

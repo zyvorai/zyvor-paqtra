@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { FileCode, RefreshCw, Loader2, Copy, Play, Search, Tag } from 'lucide-react';
-import { fetchPolicyTemplates, applyTemplate, PolicyTemplate } from '../../services/api';
+import { FileCode, RefreshCw, Loader2, Copy, Search, Tag } from 'lucide-react';
+import { fetchPolicyTemplates, PolicyTemplate } from '../../services/api';
 import { isAxiosError } from 'axios';
 import { usePageTitle } from '../../hooks/usePageTitle';
-import { useAutoDismiss } from '../../hooks/useAutoDismiss';
 import PagePulse from '../../components/kit/PagePulse';
 import { useChanged } from '../../components/kit/useSeries';
 
@@ -22,10 +21,8 @@ const PolicyTemplates: React.FC = () => {
   const [templates, setTemplates] = useState<PolicyTemplate[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useAutoDismiss<string | null>(null);
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [applying, setApplying] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true); setError(null);
@@ -36,13 +33,6 @@ const PolicyTemplates: React.FC = () => {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleApply = async (id: string) => {
-    setApplying(id); setError(null);
-    try { await applyTemplate(id, 'default'); setSuccess('Template applied to default namespace'); }
-    catch (err) { setError(isAxiosError(err) ? err.response?.data?.message ?? err.message : 'Apply failed'); }
-    finally { setApplying(null); }
-  };
-
   const filtered = search ? templates.filter((t) => t.name.toLowerCase().includes(search.toLowerCase()) || t.description.toLowerCase().includes(search.toLowerCase()) || t.tags.some((tag) => tag.includes(search.toLowerCase()))) : templates;
 
   const tick = useChanged(templates);
@@ -51,7 +41,7 @@ const PolicyTemplates: React.FC = () => {
       <div className="page-chrome flex items-center justify-between mb-6">
         <div>
           <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-lg shadow-indigo-500/20"><FileCode className="w-5 h-5 text-white" /></div><div role="presentation" className="text-2xl font-bold text-white">Policy Templates</div></div>
-          <p className="text-sm text-slate-400 mt-1">Pre-built CiliumNetworkPolicy templates</p>
+          <p className="text-sm text-slate-400 mt-1">Example CiliumNetworkPolicy templates. To use one, copy its YAML into the Policy Editor and adapt it.</p>
         </div>
         <button onClick={fetchData} disabled={loading} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-700/50 text-sm text-slate-400 hover:text-white hover:bg-slate-700/30 transition-colors">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -68,7 +58,6 @@ const PolicyTemplates: React.FC = () => {
           { label: 'categories', value: tick ? new Set(templates.map((t) => t.category)).size : undefined },
         ]}
       />
-      {success && <div className="mb-4 p-3 rounded-lg bg-green-500/10 border border-green-500/30 text-green-400 text-sm">{success}</div>}
 
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -98,10 +87,6 @@ const PolicyTemplates: React.FC = () => {
               <button onClick={() => setExpanded(expanded === t.id ? null : t.id)}
                 className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-slate-700/50 text-sm hover:bg-slate-700/30 transition-colors">
                 <Copy className="w-4 h-4" /> {expanded === t.id ? 'Hide' : 'View'} YAML
-              </button>
-              <button onClick={() => handleApply(t.id)} disabled={applying === t.id}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm hover:from-blue-500 hover:to-blue-600 disabled:opacity-50 transition-colors">
-                {applying === t.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />} Apply
               </button>
             </div>
           </div>
