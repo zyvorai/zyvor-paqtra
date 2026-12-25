@@ -109,7 +109,7 @@ against a checksum built into the CLI. For air-gapped hosts pass
 | `paqtra hubble enable [--no-relay] [--metrics LIST]` / `disable` | switch Hubble on the Cilium Helm release |
 | `paqtra hubble port-forward [--port 4245]` | forward a local port to Hubble Relay |
 | `paqtra ui [--port 8443] [--no-open]` | port-forward the Paqtra console |
-| `paqtra uninstall [--purge] [--yes]` | remove the release; `--purge` also deletes its PVCs (and the namespace if empty) |
+| `paqtra uninstall [--purge] [--yes]` | remove the release; `--purge` also deletes its PVCs, and the namespace only if `paqtra install` created it and nothing else is in it |
 | `paqtra completion bash\|zsh\|fish\|powershell` | shell completion script |
 
 ## Diagnose and get support

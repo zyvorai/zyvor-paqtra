@@ -380,7 +380,12 @@ sudo k3s ctr images tag "\$UI_IMAGE" docker.io/library/paqtra-ui:latest 2>/dev/n
 sudo k3s ctr images tag "\$AGENT_IMAGE" docker.io/library/paqtra:latest 2>/dev/null || true
 
 NS=paqtra
-kubectl get ns "\$NS" >/dev/null 2>&1 || kubectl create namespace "\$NS"
+# The label records that this script created the namespace; --uninstall only
+# ever deletes a namespace that carries it.
+if ! kubectl get ns "\$NS" >/dev/null 2>&1; then
+    kubectl create namespace "\$NS"
+    kubectl label namespace "\$NS" paqtra.io/created-by=deploy-remote
+fi
 
 JWT=\$(openssl rand -hex 32)
 # Keep the admin password across upgrades; generate one on a first install.
@@ -482,8 +487,20 @@ if [ ! -r "\$KUBECONFIG" ] && [ -f /etc/rancher/k3s/k3s.yaml ]; then
     export KUBECONFIG="\$HOME/.kube/config"
 fi
 
-helm uninstall paqtra -n paqtra 2>/dev/null || true
-kubectl delete namespace paqtra --wait=false 2>/dev/null || true
+helm uninstall paqtra -n paqtra --wait 2>/dev/null || true
+# Helm leaves the hook and keep-policy Secrets behind.
+kubectl -n paqtra delete secret -l app.kubernetes.io/instance=paqtra --ignore-not-found 2>/dev/null || true
+# The namespace goes only if this script created it and nothing else is in it.
+CREATED_BY=\$(kubectl get namespace paqtra -o 'jsonpath={.metadata.labels.paqtra\.io/created-by}' 2>/dev/null || true)
+if [ "\$CREATED_BY" != deploy-remote ]; then
+    echo "  Namespace paqtra kept: not marked as created by this script"
+elif ! LEFT=\$(kubectl -n paqtra get deployments,statefulsets,daemonsets,jobs,cronjobs,services,persistentvolumeclaims,configmaps,secrets -o name 2>/dev/null); then
+    echo "  Namespace paqtra kept: could not check what is still in it"
+elif [ -n "\$(printf '%s\n' "\$LEFT" | grep -vx -e 'configmap/kube-root-ca.crt' -e '')" ]; then
+    echo "  Namespace paqtra kept: other resources are still in it"
+else
+    kubectl delete namespace paqtra --wait=false
+fi
 helm uninstall paqtra -n cilium-system 2>/dev/null || true
 
 # Legacy host cleanup

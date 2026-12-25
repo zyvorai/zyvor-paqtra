@@ -258,6 +258,10 @@ async fn setup(client: &Client, image: &str, timeout: Duration) -> Result<()> {
     create(&Api::<Namespace>::all(client.clone()), namespace_manifest())
         .await
         .context("cannot create the test namespace")?;
+    // `create` accepts an existing namespace; only use one a test run made.
+    if !is_test_namespace(client).await {
+        bail!("namespace {NAMESPACE} exists but was not created by this test");
+    }
     create(
         &Api::<Deployment>::namespaced(client.clone(), NAMESPACE),
         server_deployment(image),
@@ -548,7 +552,18 @@ async fn check_flows(
     result
 }
 
+async fn is_test_namespace(client: &Client) -> bool {
+    let api = Api::<Namespace>::all(client.clone());
+    matches!(
+        api.get_opt(NAMESPACE).await,
+        Ok(Some(ns)) if ns.metadata.labels.as_ref().is_some_and(|l| l.contains_key(LABEL_KEY))
+    )
+}
+
 async fn cleanup(client: &Client) {
+    if !is_test_namespace(client).await {
+        return;
+    }
     let _ = Api::<Namespace>::all(client.clone())
         .delete(NAMESPACE, &DeleteParams::default())
         .await;
