@@ -39,7 +39,7 @@ struct Acc {
 impl Acc {
     fn ratio(&self) -> Option<f64> {
         let judged = self.forwarded.saturating_add(self.dropped);
-        (judged > 0).then(|| self.dropped as f64 / judged as f64)
+        (judged > 0).then_some(self.dropped as f64 / judged as f64)
     }
 }
 
