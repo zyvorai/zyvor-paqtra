@@ -10,6 +10,8 @@
 
 </div>
 
+**Hubble sees the flow. Paqtra keeps it, explains the drop and lets you test the policy before you apply it.**
+
 ![The Paqtra overview page: top talkers, drops by cause, drop spikes and SLO burn from a live cluster.](docs/ux/00-overview.png)
 
 ## Quickstart
@@ -39,15 +41,78 @@ Step by step: [tutorial](docs/tutorial.md). Build from source, Docker and Helm: 
 
 ## What you get
 
-| Feature | What it does |
-|---|---|
-| **Flows that stay** | A continuous Hubble follow-stream into a local SQLite flow store, queried by time window, with live flows, a service map and topology. [Capabilities](docs/capabilities.md) |
-| **Why denied?** | Path explain on any flow, with evidence labelled observed, inferred or unavailable, and drop analytics by Cilium reason. [Investigate](docs/investigate.md) · [Root cause](docs/rootcause.md) |
-| **Policy preview** | Simulate a `CiliumNetworkPolicy` against indexed flows before you apply it, or draft one with AutoPolicy. Cilium enforces. [Simulator](docs/simulator.md) · [AutoPolicy](docs/autopolicy.md) |
-| **Metrics and alerts** | Per-second node, pod and app metrics next to the flows, anomaly detection, and alerts that notify but never apply policy. [Metrics](docs/metrics.md) · [Alerts](docs/metric-alerts.md) |
-| **Flow insights** | SLO burn rate, window-to-window diffs, drops by cause, top talkers and a fan-out scan heuristic, all read-only. [Flow insights](docs/flow-insights.md) |
-| **CLI, TUI and API** | `install`, `upgrade`, `status`, `doctor`, a terminal UI and a REST API. [CLI](docs/cli.md) · [TUI](docs/tui.md) · [REST API](docs/rest-api.md) |
-| **MCP server** | `paqtra-mcp` lets an AI agent read a Paqtra deployment with your own API credentials. Its tools change nothing in the cluster. [MCP](docs/mcp-integration.md) |
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Flows that stay**
+
+A continuous Hubble follow-stream into a local SQLite flow store, queried by time window, with live flows, a service map and topology. [Capabilities](docs/capabilities.md)
+
+</td>
+<td width="33%" valign="top">
+
+**Why denied?**
+
+Path explain on any flow, with evidence labelled observed, inferred or unavailable, and drop analytics by Cilium reason. [Investigate](docs/investigate.md) · [Root cause](docs/rootcause.md)
+
+</td>
+<td width="33%" valign="top">
+
+**Policy preview**
+
+Simulate a `CiliumNetworkPolicy` against indexed flows before you apply it, or draft one with AutoPolicy. Cilium enforces. [Simulator](docs/simulator.md) · [AutoPolicy](docs/autopolicy.md)
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Metrics and alerts**
+
+Per-second node, pod and app metrics next to the flows, anomaly detection, and alerts that notify but never apply policy. [Metrics](docs/metrics.md) · [Alerts](docs/metric-alerts.md)
+
+</td>
+<td width="33%" valign="top">
+
+**Flow insights**
+
+SLO burn rate, window-to-window diffs, drops by cause, top talkers and a fan-out scan heuristic, all read-only. [Flow insights](docs/flow-insights.md)
+
+</td>
+<td width="33%" valign="top">
+
+**CLI, TUI and API**
+
+`install`, `upgrade`, `status`, `doctor`, a terminal UI and a REST API. [CLI](docs/cli.md) · [TUI](docs/tui.md) · [REST API](docs/rest-api.md)
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**MCP server**
+
+`paqtra-mcp` lets an AI agent read a Paqtra deployment with your own API credentials. Its tools change nothing in the cluster. [MCP](docs/mcp-integration.md)
+
+</td>
+</tr>
+</table>
+
+## See it
+
+<table>
+<tr>
+<td width="50%"><img src="docs/ux/01-flows.png" alt="Paqtra console: Live flows"><br><sub><b>Live flows</b></sub></td>
+<td width="50%"><img src="docs/ux/02-investigate.png" alt="Paqtra console: Investigate"><br><sub><b>Investigate</b></sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/ux/04-service-map.png" alt="Paqtra console: Service map"><br><sub><b>Service map</b></sub></td>
+<td width="50%"><img src="docs/ux/06-policies.png" alt="Paqtra console: Policies"><br><sub><b>Policies</b></sub></td>
+</tr>
+</table>
+
+[All screenshots](https://zyvorai.github.io/zyvor-paqtra/gallery/)
 
 ## How it works
 
