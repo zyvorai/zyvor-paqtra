@@ -2,7 +2,9 @@
 
 | File | What it is | Rebuild |
 |---|---|---|
-| `paqtra-share-card.html` / `.png` | 1200×630 card: the README hero and the website's social preview (`website/docusaurus.config.ts` serves this folder as static files) | `./docs/social/build-social-card.sh` |
+| `paqtra-banner.html` / `-light.png` / `-dark.png` | 1280×520 README banner, rendered at 2x | `./docs/social/build-banner.sh` |
+| `paqtra-social-preview.html` / `.png` | 1280×640 GitHub social preview (upload by hand under Settings) | `./docs/social/build-social-preview.sh` |
+| `paqtra-share-card.html` / `.png` | 1200×630 card: the website's social preview (`website/docusaurus.config.ts` serves this folder as static files) | `./docs/social/build-social-card.sh` |
 | `paqtra-social-card.html` / `.jpg` | 1600×900 (16:9) card for LinkedIn and X: the flow → verdict → drop → investigate → policy story | `./docs/social/build-social-card.sh` |
 | `readme/*.html` | Three cards used by the README, in the same dark look: `readme-how-it-works.jpg`, `readme-capabilities.jpg`, `readme-boundary.jpg` (written to `docs/ux/`) | `./docs/social/readme/build.sh` |
 
