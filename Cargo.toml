@@ -63,7 +63,9 @@ tempfile = "3.27"
 libc = "0.2"
 
 byteorder = "1.5"
-ureq = { version = "3.5.2", default-features = false, features = ["rustls", "gzip"] }
+# Stay on ureq 3.5: from 3.6 its "rustls" feature also enables aws-lc-rs, and with ring
+# already on through kube, rustls cannot choose a provider and panics.
+ureq = { version = "~3.5.2", default-features = false, features = ["rustls", "gzip"] }
 tar = "0.4.46"
 include_dir = "0.7.4"
 clap_complete = "4.6.12"
