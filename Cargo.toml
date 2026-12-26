@@ -63,7 +63,10 @@ tempfile = "3.27"
 libc = "0.2"
 
 byteorder = "1.5"
-ureq = { version = "3.5.2", default-features = false, features = ["rustls", "gzip"] }
+# ureq's "rustls" feature also enables aws-lc-rs. With ring already on through kube, rustls
+# then cannot choose a provider and panics, so keep ring only and install it in main.
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["std", "ring"] }
 tar = "0.4.46"
 include_dir = "0.7.4"
 clap_complete = "4.6.12"
