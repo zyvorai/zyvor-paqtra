@@ -9,7 +9,9 @@
 use crate::models::policy::{CreatePolicyRequest, Policy};
 use anyhow::{Context, Result};
 use regex::Regex;
-use std::path::Path;
+use std::io::Write;
+use std::os::unix::fs::OpenOptionsExt;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use tokio::process::Command;
 use tokio::time::{timeout, Duration};
@@ -40,10 +42,24 @@ fn validate_k8s_name(name: &str, field: &str) -> Result<()> {
     Ok(())
 }
 
-/// In-cluster API server URL + credentials from the mounted service account.
+/// Per-process kubeconfig for in-cluster auth. It holds no credential: kubectl
+/// reads the token from the mounted file named in it.
+static KUBECONFIG_PATH: LazyLock<PathBuf> = LazyLock::new(|| {
+    std::env::temp_dir().join(format!("paqtra-kubeconfig-{}", uuid::Uuid::new_v4()))
+});
+
+/// Where kubectl finds the in-cluster API server and service account.
+struct InCluster {
+    server: String,
+    ca: PathBuf,
+    token_file: PathBuf,
+    kubeconfig: PathBuf,
+}
+
+/// In-cluster API server from the mounted service account.
 /// kubectl does not reliably auto-detect this when no kubeconfig exists (it
-/// falls back to localhost:8080), so we pass flags explicitly.
-fn incluster_api() -> Option<(String, String)> {
+/// falls back to localhost:8080), so we give it a kubeconfig explicitly.
+fn incluster_api() -> Option<InCluster> {
     let host = std::env::var("KUBERNETES_SERVICE_HOST").ok()?;
     let port = std::env::var("KUBERNETES_SERVICE_PORT").ok()?;
     if host.is_empty() || port.is_empty() {
@@ -52,12 +68,48 @@ fn incluster_api() -> Option<(String, String)> {
     if !Path::new(SA_TOKEN).exists() || !Path::new(SA_CA).exists() {
         return None;
     }
-    let token = std::fs::read_to_string(SA_TOKEN).ok()?;
-    let token = token.trim().to_string();
-    if token.is_empty() {
+    if std::fs::read_to_string(SA_TOKEN).ok()?.trim().is_empty() {
         return None;
     }
-    Some((format!("https://{host}:{port}"), token))
+    Some(InCluster {
+        server: format!("https://{host}:{port}"),
+        ca: SA_CA.into(),
+        token_file: SA_TOKEN.into(),
+        kubeconfig: KUBECONFIG_PATH.clone(),
+    })
+}
+
+/// Write the kubeconfig (mode 0600) unless it is already there. It is renamed
+/// into place, so a concurrent kubectl never reads a partial file.
+fn ensure_kubeconfig(api: &InCluster) -> std::io::Result<()> {
+    if api.kubeconfig.exists() {
+        return Ok(());
+    }
+    // JSON is valid YAML, and serde_json takes care of the quoting.
+    let config = serde_json::json!({
+        "apiVersion": "v1",
+        "kind": "Config",
+        "clusters": [{
+            "name": "in-cluster",
+            "cluster": { "server": api.server, "certificate-authority": api.ca },
+        }],
+        "users": [{ "name": "sa", "user": { "tokenFile": api.token_file } }],
+        "contexts": [{
+            "name": "in-cluster",
+            "context": { "cluster": "in-cluster", "user": "sa" },
+        }],
+        "current-context": "in-cluster",
+    });
+    let tmp = api
+        .kubeconfig
+        .with_extension(uuid::Uuid::new_v4().to_string());
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&tmp)?
+        .write_all(config.to_string().as_bytes())?;
+    std::fs::rename(&tmp, &api.kubeconfig)
 }
 
 pub struct K8sService {
@@ -74,15 +126,25 @@ impl K8sService {
     }
 
     /// Build a kubectl command with in-cluster SA auth (preferred) or `--context`.
+    ///
+    /// Credentials must never be passed as arguments: any process listing
+    /// shows them.
     fn kubectl(&self, args: &[&str]) -> Command {
+        self.kubectl_with(incluster_api(), args)
+    }
+
+    fn kubectl_with(&self, incluster: Option<InCluster>, args: &[&str]) -> Command {
         let mut cmd = Command::new("kubectl");
         // Writable cache for readOnlyRootFilesystem pods (chart mounts emptyDir on /tmp).
         cmd.env("KUBECACHEDIR", "/tmp/kubectl-cache");
 
-        if let Some((server, token)) = incluster_api() {
-            cmd.arg(format!("--server={server}"));
-            cmd.arg(format!("--certificate-authority={SA_CA}"));
-            cmd.arg(format!("--token={token}"));
+        if let Some(api) = incluster {
+            // On failure still name the file, so kubectl errors out rather
+            // than picking up some other configuration.
+            if let Err(e) = ensure_kubeconfig(&api) {
+                tracing::warn!("cannot write the in-cluster kubeconfig: {e}");
+            }
+            cmd.arg("--kubeconfig").arg(&api.kubeconfig);
         } else if let Some(ctx) = &self.context {
             cmd.arg("--context").arg(ctx);
         }
@@ -502,5 +564,87 @@ fn k8s_resource_to_policy(item: &serde_json::Value) -> Policy {
         namespace,
         created_at,
         status,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    const FAKE_TOKEN: &str = "fake-token-for-tests";
+
+    /// A service account mount and kubeconfig path in a private temp directory.
+    fn fixture() -> (PathBuf, InCluster) {
+        let dir = std::env::temp_dir().join(format!("paqtra-k8s-test-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&dir).unwrap();
+        std::fs::write(dir.join("token"), FAKE_TOKEN).unwrap();
+        let api = InCluster {
+            server: "https://10.0.0.1:443".to_string(),
+            ca: dir.join("ca.crt"),
+            token_file: dir.join("token"),
+            kubeconfig: dir.join("kubeconfig"),
+        };
+        (dir, api)
+    }
+
+    fn argv(cmd: &Command) -> Vec<String> {
+        cmd.as_std()
+            .get_args()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect()
+    }
+
+    #[test]
+    fn in_cluster_command_keeps_the_token_out_of_argv_and_env() {
+        let (dir, api) = fixture();
+        let kubeconfig = api.kubeconfig.to_string_lossy().into_owned();
+        let svc = K8sService::new(Some("ignored-in-cluster".to_string()));
+        let cmd = svc.kubectl_with(Some(api), &["get", "pods"]);
+
+        assert_eq!(
+            argv(&cmd),
+            ["--kubeconfig", kubeconfig.as_str(), "get", "pods"]
+        );
+        for (_, value) in cmd.as_std().get_envs() {
+            assert!(!value.is_some_and(|v| v.to_string_lossy().contains(FAKE_TOKEN)));
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn kubeconfig_is_private_and_refers_to_the_token_file() {
+        let (dir, api) = fixture();
+        ensure_kubeconfig(&api).unwrap();
+
+        let mode = std::fs::metadata(&api.kubeconfig)
+            .unwrap()
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o600);
+
+        let text = std::fs::read_to_string(&api.kubeconfig).unwrap();
+        assert!(!text.contains(FAKE_TOKEN));
+        let config: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(config["clusters"][0]["cluster"]["server"], api.server);
+        assert_eq!(
+            config["users"][0]["user"]["tokenFile"],
+            api.token_file.to_str().unwrap()
+        );
+        // Only the token file and the kubeconfig: no temporary file is left.
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
+
+        // Recreated if something clears the temp directory.
+        std::fs::remove_file(&api.kubeconfig).unwrap();
+        ensure_kubeconfig(&api).unwrap();
+        assert!(api.kubeconfig.exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn outside_a_cluster_the_context_is_passed() {
+        let svc = K8sService::new(Some("dev".to_string()));
+        let cmd = svc.kubectl_with(None, &["get", "ns"]);
+        assert_eq!(argv(&cmd), ["--context", "dev", "get", "ns"]);
     }
 }

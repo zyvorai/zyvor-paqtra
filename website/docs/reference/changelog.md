@@ -10,6 +10,10 @@ The latest 20 entries. The full history is in [CHANGELOG.md](https://github.com/
 
 ## [Unreleased]
 
+### Security
+
+- **The API no longer passes its service account token on the kubectl command line.** In-cluster, `paqtra-api` ran `kubectl --token=...`, so anything able to list processes could read the token. It now passes a kubeconfig (mode 0600) that points at the mounted token file. After upgrading, restart the API pods and treat the old token as exposed.
+
 ## [2.3.2] - 2026-12-25
 
 2.3.1 was tagged but never published: its tagged commit failed CI under a newer clippy. 2.3.2 is the first release with everything listed under 2.3.1 below. **Read the [2.3.1 upgrade notes](#231---2026-12-25-not-published) before upgrading from 2.3.0**; they apply to 2.3.2.
