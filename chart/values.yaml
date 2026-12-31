@@ -250,7 +250,8 @@ gateway:
   # tls.enabled=false and backendTLS.enabled=false, or supply a CA.
   backendTLS:
     enabled: true
-    apiVersion: gateway.networking.k8s.io/v1alpha3
+    # v1 needs Gateway API 1.4 or newer CRDs; older clusters: v1alpha3.
+    apiVersion: gateway.networking.k8s.io/v1
     hostname: ""
     caCertificateRefs: []
     wellKnownCACertificates: ""

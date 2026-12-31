@@ -66,7 +66,7 @@ The UI's self-signed certificate is kept in a Secret (`tls.persist`, default on)
 | **Remote K3s** | `./scripts/deploy-k3s-test.sh <host> <user> <pass> --test` |
 | **Docker** | `docker compose -f deployments/docker-compose.yaml up` |
 | **CLI (recommended)** | `paqtra install` (chart built in; see [docs/cli.md](cli.md)) |
-| **Helm** | `helm install paqtra oci://ghcr.io/zyvorai/charts/paqtra --version <X.Y.Z>` or `./chart` from a checkout |
+| **Helm** | `helm install paqtra oci://ghcr.io/zyvorai/charts/paqtra --version 2.3.0` ([from a checkout](web-deployment.md)) |
 | **CLI binary** | `curl -fsSL https://raw.githubusercontent.com/zyvorai/paqtra/main/install.sh \| sh`, or `./install.sh --from-source` |
 
 ### Environment variables

@@ -10,6 +10,12 @@ The latest 20 entries. The full history is in [CHANGELOG.md](https://github.com/
 
 ## [Unreleased]
 
+### Fixed
+
+- The chart renders `BackendTLSPolicy` as `gateway.networking.k8s.io/v1`, which current Setura Gateway reads. On Gateway API CRDs older than 1.4 set `gateway.backendTLS.apiVersion=gateway.networking.k8s.io/v1alpha3`.
+- `scripts/deploy-k3s-test.sh` keeps the installed Cilium version when it enables Hubble relay.
+- Docs: Setura Gateway 0.10.0, and the published Paqtra version for installs (2.3.1 and 2.3.2 have no images or chart).
+
 ### Security
 
 - **The API no longer passes its service account token on the kubectl command line.** In-cluster, `paqtra-api` ran `kubectl --token=...`, so anything able to list processes could read the token. It now passes a kubeconfig (mode 0600) that points at the mounted token file. After upgrading, restart the API pods and treat the old token as exposed.

@@ -14,7 +14,7 @@ The cluster needs the Gateway API CRDs and the Setura controller (GatewayClass
 `setura`, controller `zyvor.dev/setura-gateway`):
 
 ```bash
-setura gateway install --image ghcr.io/zyvorai/zyvor-setura-gateway:0.7.0 \
+setura gateway install --image ghcr.io/zyvorai/zyvor-setura-gateway:0.10.0 \
   --namespace setura-system | kubectl apply -f -
 ```
 
@@ -48,7 +48,9 @@ gateway cannot verify that, so behind it either:
   gateway terminate TLS (the pod hop is in-cluster HTTP), or
 - keep `tls.enabled=true` and supply the CA of a certificate you control in
   `gateway.backendTLS.caCertificateRefs`; the chart then renders a
-  `BackendTLSPolicy` for the UI Service.
+  `BackendTLSPolicy` for the UI Service. It is `gateway.networking.k8s.io/v1`
+  (Gateway API 1.4 or newer); on older CRDs set
+  `gateway.backendTLS.apiVersion=gateway.networking.k8s.io/v1alpha3`.
 
 The chart refuses to render the half-configured combinations.
 
