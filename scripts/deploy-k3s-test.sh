@@ -178,8 +178,17 @@ fi
 
 # Fallback: helm upgrade to enable hubble relay
 if command -v helm &>/dev/null; then
-    echo "  Upgrading Cilium via Helm to enable Hubble..."
-    helm upgrade cilium cilium/cilium --namespace kube-system \
+    # Stay on the installed chart version: without --version, helm moves Cilium to the newest release.
+    CILIUM_CHART_VERSION=$(helm list -n kube-system --filter '^cilium$' -o json 2>/dev/null \
+        | python3 -c 'import sys,json; print(json.load(sys.stdin)[0]["chart"].rsplit("-",1)[1])' 2>/dev/null || true)
+    if [ -z "$CILIUM_CHART_VERSION" ]; then
+        echo "  ⚠️  No Helm release 'cilium' in kube-system; not upgrading it. Enable Hubble relay with the tool that installed Cilium."
+        exit 0
+    fi
+    echo "  Upgrading Cilium ${CILIUM_CHART_VERSION} via Helm to enable Hubble..."
+    helm repo add cilium https://helm.cilium.io/ 2>/dev/null || true
+    helm repo update cilium 2>/dev/null || true
+    helm upgrade cilium cilium/cilium --version "$CILIUM_CHART_VERSION" --namespace kube-system \
         --reuse-values \
         --set hubble.relay.enabled=true \
         --set hubble.enabled=true \

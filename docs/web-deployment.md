@@ -152,9 +152,12 @@ paqtra install --registry your-registry.com/zyvorai
 paqtra upgrade
 paqtra uninstall
 
-# Or plain Helm, from the published chart or a checkout
-helm install paqtra oci://ghcr.io/zyvorai/charts/paqtra --version <X.Y.Z> -n paqtra --create-namespace
-helm install paqtra ./chart -n paqtra --create-namespace
+# Or plain Helm, from the published chart (2.3.0 is the newest published)
+helm install paqtra oci://ghcr.io/zyvorai/charts/paqtra --version 2.3.0 -n paqtra --create-namespace
+
+# From a checkout, ahead of the published images: name the image tags, or the pods cannot pull
+helm install paqtra ./chart -n paqtra --create-namespace \
+  --set api.image.tag=2.3.0 --set ui.image.tag=2.3.0 --set agent.image.tag=2.3.0
 ```
 
 ## Configuration
