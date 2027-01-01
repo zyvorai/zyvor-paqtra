@@ -112,7 +112,9 @@ Use the Helm chart. It generates the JWT secret, admin password and agent keys o
 
 ```bash
 paqtra install                                  # CLI, chart built in
-helm install paqtra ./chart -n paqtra --create-namespace   # from a checkout
+# from a checkout: the chart can be ahead of the published images, so name the tags
+helm install paqtra ./chart -n paqtra --create-namespace \
+  --set api.image.tag=2.3.0 --set ui.image.tag=2.3.0 --set agent.image.tag=2.3.0
 kubectl -n paqtra get secret paqtra-secret -o jsonpath='{.data.ADMIN_PASSWORD}' | base64 -d
 ```
 
