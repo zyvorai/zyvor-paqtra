@@ -26,7 +26,8 @@
     "clsx": "^2.1.1",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "domutils": "file:compat/domutils"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.2",
@@ -54,6 +55,9 @@
     "serialize-javascript": "^7.0.5",
     "uuid": "^11.1.1",
     "websocket-driver": "^0.8.3",
-    "tinypool": "^2.1.2"
+    "tinypool": "^2.1.2",
+    "domutils": "$domutils",
+    "css-what": "^8.1.0",
+    "parse5": "^8.1.1"
   }
 }
