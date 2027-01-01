@@ -14,6 +14,10 @@ const config: Config = {
 
   future: {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
+    // Required: html-minifier-terser is replaced by a stub (compat/html-minifier-terser).
+    faster: {
+      swcHtmlMinimizer: true,
+    },
   },
 
   url: 'https://zyvorai.github.io',
