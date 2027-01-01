@@ -583,6 +583,9 @@ enum MetricsCommands {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // ureq is built without a TLS provider of its own. Err means one is already installed.
+    let _ = rustls::crypto::ring::default_provider().install_default();
+
     let args = Args::parse();
 
     let log_level = if args.verbose {
