@@ -33,7 +33,8 @@ The databases are SQLite in WAL mode (`flows.db-wal`, `-shm` files sit beside th
 ## Upgrade
 
 ```bash
-helm upgrade paqtra ./chart -n paqtra          # or the oci:// chart with --version <X.Y.Z>
+helm upgrade paqtra oci://ghcr.io/zyvorai/charts/paqtra --version <X.Y.Z> -n paqtra
+# or helm upgrade paqtra ./chart; a checkout can be ahead of the published images, so set the image tags
 kubectl -n paqtra rollout status deploy/paqtra-api deploy/paqtra-ui
 kubectl -n paqtra rollout status ds/paqtra-agent
 ```
