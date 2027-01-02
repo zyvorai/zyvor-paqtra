@@ -583,6 +583,12 @@ enum MetricsCommands {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // ureq is built without a TLS provider of its own. Err means one is already installed.
+    // rustls 0.23.48 deprecates the ring provider helper (no post-quantum key exchange).
+    // Same choice as web-api: changing provider changes TLS crypto, so it is a separate decision.
+    #[allow(deprecated)]
+    let _ = rustls::crypto::ring::default_provider().install_default();
+
     let args = Args::parse();
 
     let log_level = if args.verbose {
