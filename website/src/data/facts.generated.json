@@ -1,7 +1,7 @@
 {
-  "version": "2.3.2",
+  "version": "2.3.3",
   "mcpName": "io.github.zyvorai/paqtra",
-  "mcpImage": "ghcr.io/zyvorai/paqtra-mcp:2.3.2",
+  "mcpImage": "ghcr.io/zyvorai/paqtra-mcp:2.3.3",
   "mcpTools": 50,
   "docPages": 33,
   "builtinAlerts": 45,

@@ -10,6 +10,10 @@ The latest 20 entries. The full history is in [CHANGELOG.md](https://github.com/
 
 ## [Unreleased]
 
+## [2.3.3] - 2027-01-02
+
+**Security:** `paqtra-api` no longer passes its Kubernetes service account token on the kubectl command line, and documentation-site dependencies with advisories were patched. Rotate the token if others could list processes on the node.
+
 ### Fixed
 
 - The chart renders `BackendTLSPolicy` as `gateway.networking.k8s.io/v1`, which current Setura Gateway reads. On Gateway API CRDs older than 1.4 set `gateway.backendTLS.apiVersion=gateway.networking.k8s.io/v1alpha3`.

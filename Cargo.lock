@@ -1978,7 +1978,7 @@ dependencies = [
 
 [[package]]
 name = "paqtra"
-version = "2.3.2"
+version = "2.3.3"
 dependencies = [
  "anyhow",
  "byteorder",
@@ -2018,7 +2018,7 @@ dependencies = [
 
 [[package]]
 name = "paqtra-metrics"
-version = "2.3.2"
+version = "2.3.3"
 dependencies = [
  "flate2",
  "libc",
